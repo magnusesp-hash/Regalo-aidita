@@ -105,7 +105,7 @@
     window.addEventListener('resize', ajustar);
     ajustar();
 
-    const nieve = Array.from({ length: 130 }, () => ({
+    const nieve = Array.from({ length: 140 }, () => ({
       x: Math.random() * 900,
       y: Math.random() * 900,
       vy: 0.4 + Math.random() * 0.75,
@@ -115,6 +115,7 @@
 
     const chispas = [];
     const confeti = [];
+    const fuegos = [];
 
     function lanzarChispas(cx, cy, color, cant) {
       for (let i = 0; i < cant; i++) {
@@ -128,13 +129,29 @@
       }
     }
 
+    function lanzarFuegoArtificial(fx, fy) {
+      const cols = ['#ffd166', '#ff4d6d', '#38b000', '#00bbf9', '#ffffff'];
+      const col = cols[Math.floor(Math.random() * cols.length)];
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36;
+        const vel = 1.2 + Math.random() * 1.8;
+        fuegos.push({
+          x: fx, y: fy,
+          vx: Math.cos(ang) * vel,
+          vy: Math.sin(ang) * vel,
+          vida: 40 + Math.random() * 15,
+          c: col
+        });
+      }
+    }
+
     function explosionConfeti() {
       const cols = ['#ffd166', '#d90429', '#38b000', '#00bbf9', '#ffffff', '#ff9f1c'];
-      for (let i = 0; i < 220; i++) {
+      for (let i = 0; i < 240; i++) {
         confeti.push({
           x: W / 2, y: H * 0.42,
-          vx: (Math.random() - 0.5) * 7.5,
-          vy: -2.5 - Math.random() * 4.8,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -2.5 - Math.random() * 5,
           g: 0.1,
           c: cols[Math.floor(Math.random() * cols.length)],
           s: Math.random() > 0.5 ? 4 : 3
@@ -161,24 +178,28 @@
       rect(x - 1, fy + 6, 3, 2, '#ffd166');
     }
 
-    /* ESTADOS (9 PASOS INTERACTIVOS):
-       0: Exterior cabaña (Tocar muñeco de nieve para vestirlo -> arranca música)
-       1: Exterior cabaña (Tocar puerta para entrar al salón)
-       2: Salón oscuro (Tocar chimenea para encender fuego)
-       3: Salón cálido (Tocar galletas y leche de la mesita)
-       4: Galletas listas (Tocar estrella del árbol para iluminar luces y regalos)
-       5: Árbol iluminado (Tocar regalo dorado bajo el árbol)
-       6: Zoom al árbol + caja abierta + billetes volando (Tocar billetes)
-       7: Vuelo nocturno con aurora boreal y trineo (Tocar avión para activar turbo)
-       8: Avión acelerando hacia Nueva York
-       9: Skyline de Nueva York + paracaídas con sobre (Abre en el 1:25)
-       10: Final con tarjeta y confeti
+    /* ESTADOS (12 PASOS INTERACTIVOS):
+       0: Exterior - Encender farolillo de la cabaña (arranca música)
+       1: Exterior - Vestir muñeco de nieve (bufanda y sombrero)
+       2: Exterior - Encender luces del pino nevado
+       3: Exterior - Abrir puerta de la cabaña para entrar
+       4: Salón - Encender fuego de la chimenea
+       5: Salón - Llenar calcetines de la chimenea
+       6: Salón - Poner galletas navideñas para Santa
+       7: Salón - Encender estrella del árbol
+       8: Salón - Abrir regalo dorado bajo el árbol (zoom)
+       9: Salón - Coger billetes dorados para despegar
+       10: Vuelo - Activar propulsores del avión
+       11: Vuelo - Cruzando el Atlántico con turbo (transición 3.5s)
+       12: Nueva York - Sobre en paracaídas (se abre en el 1:25)
+       13: Final con tarjeta y confeti
     */
     let estado = 0;
     let musicaIniciada = false;
     let zoomActual = 1;
     let avionX = 0;
     let paracaidasY = -30;
+    let ultimoFuego = 0;
     let hotspot = { x: 0, y: 0, w: 0, h: 0 };
 
     function segMusica() {
@@ -194,7 +215,7 @@
       }
     }
 
-    function dibujarPinoDetallado(px, py, escala) {
+    function dibujarPinoDetallado(px, py, escala, iluminado, t) {
       const s = escala;
       rect(px - 4 * s, py - 12 * s, 8 * s, 12 * s, '#3d1e10');
       const capas = [
@@ -209,15 +230,28 @@
         rect(px - (c.w * s) / 2, py - (c.dy - c.h + 2) * s, 7 * s, 2 * s, '#f8f9fa');
         rect(px + (c.w * s) / 2 - 7 * s, py - (c.dy - c.h + 2) * s, 7 * s, 2 * s, '#f8f9fa');
       });
+
+      if (iluminado) {
+        const lucesPino = [
+          { dx: -10, dy: -18, c: '#d90429' }, { dx: 10, dy: -20, c: '#ffd166' },
+          { dx: -7, dy: -32, c: '#00bbf9' },  { dx: 8, dy: -34, c: '#d90429' },
+          { dx: -4, dy: -44, c: '#ffd166' },  { dx: 5, dy: -46, c: '#38b000' },
+          { dx: 0, dy: -60, c: '#ffd166' }
+        ];
+        lucesPino.forEach((l, i) => {
+          const on = (Math.floor(t * 4) + i) % 2 === 0;
+          rect(px + l.dx * s, py + l.dy * s, 3 * s, 3 * s, on ? l.c : '#081c15');
+        });
+      }
     }
 
-    // --- ESCENAS 0 y 1: EXTERIOR CABAÑA NEVADA + MUÑECO DE NIEVE ---
+    // --- ESCENAS 0, 1, 2, 3: EXTERIOR CABAÑA NEVADA ---
     function escenaExterior(t) {
       rect(0, 0, W, H, '#081021');
       rect(0, H * 0.38, W, H * 0.62, '#0f1c38');
 
-      // Estrellas
-      for (let i = 0; i < 50; i++) {
+      // Estrellas fugaces ocasionales y estrellas fijas
+      for (let i = 0; i < 55; i++) {
         const sx = (i * 73) % W;
         const sy = (i * 41) % (H * 0.55);
         rect(sx, sy, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2, (Math.floor(t * 2.5) + i) % 2 === 0 ? '#fff' : '#64748b');
@@ -239,16 +273,17 @@
         rect(mx + 35, sueloY - 114, 50, 16, '#e2e8f0');
       }
 
-      // Suelo nevado
+      // Suelo nevado y valla de madera navideña
       rect(0, sueloY, W, H - sueloY, '#f8f9fa');
       rect(0, sueloY, W, 4, '#cbd5e1');
 
       const cx = Math.floor(W / 2);
 
-      // Bosque de pinos nevados
-      dibujarPinoDetallado(cx - 112, sueloY + 4, 1.3);
-      dibujarPinoDetallado(cx + 114, sueloY + 4, 1.4);
-      dibujarPinoDetallado(cx - 150, sueloY + 10, 1.1);
+      // Pinos nevados (el de la izquierda se ilumina en el paso 3)
+      const pinoIzqX = cx - 108;
+      dibujarPinoDetallado(pinoIzqX, sueloY + 4, 1.35, estado >= 3, t);
+      dibujarPinoDetallado(cx + 114, sueloY + 4, 1.4, estado >= 3, t);
+      dibujarPinoDetallado(cx - 152, sueloY + 10, 1.1, false, t);
 
       // CABAÑA DE MADERA
       const cabW = 136, cabH = 82;
@@ -279,7 +314,7 @@
         }
       }
 
-      // Guirnalda de luces en el tejado
+      // Luces en el alero
       const colsLuz = ['#d90429', '#ffd166', '#38b000', '#00bbf9'];
       for (let lx2 = cabX - 6; lx2 <= cabX + cabW + 4; lx2 += 9) {
         const c = colsLuz[(Math.floor(lx2 / 9) + Math.floor(t * 3.5)) % colsLuz.length];
@@ -305,25 +340,29 @@
       rect(px + 13, py + 10, 6, 6, '#9b2226');
       rect(px + 15, py + 6, 3, 3, '#ffd166');
       rect(px + 25, py + 24, 3, 3, '#ffd166');
-      rect(px - 10, py + 12, 6, 8, '#ffd166');
 
-      // MUÑECO DE NIEVE A LA DERECHA DE LA PUERTA
+      // FAROLILLO JUNTO A LA PUERTA (Paso 0)
+      const farX = px - 12, farY = py + 10;
+      rect(farX + 2, farY - 4, 3, 4, '#1e293b');
+      rect(farX, farY, 7, 10, estado >= 1 ? '#ffd166' : '#475569');
+      if (estado >= 1) {
+        rect(farX + 2, farY + 2, 3, 6, '#fff3b0');
+      }
+
+      // MUÑECO DE NIEVE (Paso 1)
       const mx = cx + 44, my = sueloY + 2;
       rect(mx - 11, my - 16, 22, 16, '#f8f9fa');
       rect(mx - 9, my - 28, 18, 13, '#f8f9fa');
       rect(mx - 7, my - 38, 14, 11, '#f8f9fa');
-      // Ojos, nariz zanahoria y botones
       rect(mx - 4, my - 35, 2, 2, '#111');
       rect(mx + 2, my - 35, 2, 2, '#111');
       rect(mx, my - 32, 5, 2, '#f77f00');
       rect(mx - 1, my - 23, 2, 2, '#111');
       rect(mx - 1, my - 18, 2, 2, '#111');
-      // Brazos de rama
       rect(mx - 16, my - 25, 7, 2, '#5c2c16');
       rect(mx + 9, my - 25, 7, 2, '#5c2c16');
 
-      if (estado >= 1) {
-        // Bufanda roja y sombrero de copa puestos
+      if (estado >= 2) {
         rect(mx - 8, my - 28, 16, 4, '#d90429');
         rect(mx + 3, my - 24, 4, 8, '#d90429');
         rect(mx - 9, my - 40, 18, 3, '#111827');
@@ -332,17 +371,23 @@
       }
 
       if (estado === 0) {
+        dibujarFlecha(farX + 3, farY - 6, t);
+        hotspot = { x: farX - 20, y: farY - 25, w: 48, h: 55 };
+      } else if (estado === 1) {
         dibujarFlecha(mx, my - 44, t);
         hotspot = { x: mx - 25, y: my - 55, w: 50, h: 65 };
-      } else if (estado === 1) {
+      } else if (estado === 2) {
+        dibujarFlecha(pinoIzqX, sueloY - 76, t);
+        hotspot = { x: pinoIzqX - 30, y: sueloY - 85, w: 60, h: 90 };
+      } else if (estado === 3) {
         dibujarFlecha(cx, py - 4, t);
         hotspot = { x: px - 25, y: py - 25, w: 82, h: 80 };
       }
     }
 
-    // --- ESCENAS 2, 3, 4, 5, 6: SALÓN NAVIDEÑO ---
+    // --- ESCENAS 4, 5, 6, 7, 8, 9: SALÓN NAVIDEÑO ---
     function escenaSalon(t) {
-      const targetZoom = estado === 6 ? 1.55 : 1.0;
+      const targetZoom = estado === 9 ? 1.55 : 1.0;
       zoomActual += (targetZoom - zoomActual) * 0.08;
 
       const cx = Math.floor(W / 2);
@@ -354,14 +399,13 @@
       ctx.scale(zoomActual, zoomActual);
       ctx.translate(-arbX, -(sueloY - 35));
 
-      // Pared, zócalo y suelo
+      // Pared, zócalo, suelo y alfombra
       rect(0, 0, W, H, '#4a1c17');
       for (let x = 0; x < W; x += 14) rect(x, 0, 2, sueloY, '#3a1410');
       rect(0, sueloY - 12, W, 12, '#5c2c16');
       rect(0, sueloY, W, H - sueloY, '#6f371b');
       for (let y = sueloY; y < H; y += 10) rect(0, y, W, 2, '#4a2511');
 
-      // Alfombra navideña
       rect(cx - 115, sueloY + 6, 230, 38, '#9b2226');
       rect(cx - 111, sueloY + 8, 222, 34, '#1b4332');
       rect(cx - 107, sueloY + 10, 214, 30, '#ae2012');
@@ -376,17 +420,15 @@
       rect(winX + 22, winY, 2, 58, '#5c2c16');
       rect(winX, winY + 28, 46, 2, '#5c2c16');
 
-      // Mesita auxiliar con galletas y leche para Santa (entre ventana y chimenea)
+      // Mesita con galletas y leche
       const mesX = cx - 94, mesY = sueloY - 24;
       rect(mesX, mesY, 26, 4, '#7f4f24');
       rect(mesX + 4, mesY + 4, 4, 20, '#5c2c16');
       rect(mesX + 18, mesY + 4, 4, 20, '#5c2c16');
-      // Plato y vaso de leche
       rect(mesX + 3, mesY - 2, 11, 2, '#e2e8f0');
       rect(mesX + 16, mesY - 7, 6, 7, '#f8f9fa');
       rect(mesX + 16, mesY - 5, 6, 5, '#ffffff');
-      if (estado >= 4) {
-        // Galletas navideñas doradas en el plato
+      if (estado >= 7) {
         rect(mesX + 4, mesY - 4, 4, 2, '#e09f3e');
         rect(mesX + 9, mesY - 4, 4, 2, '#e09f3e');
         rect(mesX + 6, mesY - 6, 4, 2, '#f4a261');
@@ -410,34 +452,48 @@
       for (let gx = chimX + 4; gx < chimX + 76; gx += 14) {
         rect(gx, chimY + 4, 4, 4, '#d90429');
       }
+
+      // Calcetines navideños (se llenan de dulces en el paso 6)
       rect(chimX + 10, chimY + 8, 9, 14, '#d90429');
       rect(chimX + 10, chimY + 8, 9, 3, '#fff');
       rect(chimX + 60, chimY + 8, 9, 14, '#2b9348');
       rect(chimX + 60, chimY + 8, 9, 3, '#fff');
+      if (estado >= 6) {
+        // Bastones de caramelo y regalitos asomando
+        rect(chimX + 12, chimY + 3, 3, 5, '#fff');
+        rect(chimX + 12, chimY + 4, 3, 2, '#d90429');
+        rect(chimX + 62, chimY + 3, 5, 5, '#ffd166');
+      }
 
+      // Interior chimenea y troncos
       rect(chimX + 18, chimY + 38, 44, 48, '#111827');
       rect(chimX + 24, chimY + 76, 32, 8, '#4a2511');
 
-      // Gatito durmiendo en la alfombra frente a la chimenea
+      // Gatito en la alfombra
       const catX = chimX + 14, catY = sueloY + 14;
       rect(catX, catY, 14, 7, '#f4a261');
       rect(catX + 11, catY - 4, 7, 6, '#f4a261');
       rect(catX + 11, catY - 6, 2, 2, '#f4a261');
       rect(catX + 16, catY - 6, 2, 2, '#f4a261');
-      const cola = estado >= 3 ? Math.floor(Math.sin(t * 6) * 3) : 0;
+      const cola = estado >= 5 ? Math.floor(Math.sin(t * 6) * 3) : 0;
       rect(catX - 5, catY + 2 + cola, 6, 2, '#e76f51');
 
-      if (estado === 2) {
+      if (estado === 4) {
         dibujarFlecha(chimX + 40, chimY + 56, t);
         hotspot = { x: chimX, y: chimY + 25, w: 80, h: 65 };
-      } else if (estado >= 3) {
+      } else if (estado >= 5) {
         const llama = Math.sin(t * 16) * 4;
         rect(chimX + 24, chimY + 52 - llama, 32, 26 + llama, '#f77f00');
         rect(chimX + 29, chimY + 58 - llama * 0.6, 22, 20 + llama * 0.6, '#fcbf49');
         rect(chimX + 34, chimY + 66, 12, 12, '#fff3b0');
       }
 
-      if (estado === 3) {
+      if (estado === 5) {
+        dibujarFlecha(chimX + 39, chimY + 2, t);
+        hotspot = { x: chimX + 5, y: chimY - 10, w: 70, h: 35 };
+      }
+
+      if (estado === 6) {
         dibujarFlecha(mesX + 13, mesY - 12, t);
         hotspot = { x: mesX - 15, y: mesY - 30, w: 56, h: 55 };
       }
@@ -457,13 +513,13 @@
       });
 
       const estY = sueloY - 122;
-      const estrellaEncendida = estado >= 5;
+      const estrellaEncendida = estado >= 8;
       const colEstrella = estrellaEncendida ? (Math.floor(t * 5) % 2 === 0 ? '#ffd166' : '#fff3b0') : '#64748b';
       rect(arbX - 5, estY, 10, 10, colEstrella);
       rect(arbX - 2, estY - 4, 4, 18, colEstrella);
       rect(arbX - 9, estY + 3, 18, 4, colEstrella);
 
-      if (estado === 4) {
+      if (estado === 7) {
         dibujarFlecha(arbX, estY - 8, t);
         hotspot = { x: arbX - 35, y: estY - 30, w: 70, h: 70 };
       }
@@ -488,7 +544,7 @@
         rect(arbX + 4, sueloY - 10, 14, 10, '#2b9348');
         rect(arbX + 10, sueloY - 10, 2, 10, '#d90429');
 
-        if (estado === 5) {
+        if (estado === 8) {
           const rx = arbX - 12, ry = sueloY - 20;
           rect(rx - 2, ry - 2, 24, 22, '#000');
           rect(rx, ry, 20, 18, '#ffd166');
@@ -496,7 +552,7 @@
           rect(rx, ry + 7, 20, 4, '#d90429');
           dibujarFlecha(rx + 10, ry - 4, t);
           hotspot = { x: rx - 25, y: ry - 30, w: 70, h: 65 };
-        } else if (estado === 6) {
+        } else if (estado === 9) {
           const rx = arbX - 12, ry = sueloY - 13;
           rect(rx, ry, 20, 13, '#e09f3e');
           rect(rx - 7, ry + 4, 8, 5, '#ffd166');
@@ -514,32 +570,32 @@
       ctx.restore();
     }
 
-    // --- ESCENAS 7 y 8: VUELO NOCTURNO + AURORA BOREAL + TRINEO ---
+    // --- ESCENAS 10 y 11: VUELO SOBRE EL ATLÁNTICO ---
     function escenaVuelo(t) {
       rect(0, 0, W, H, '#050814');
 
-      // Aurora boreal verde y turquesa ondulando en el cielo
+      // Aurora boreal
       for (let ax2 = 0; ax2 < W; ax2 += 6) {
         const ay2 = H * 0.14 + Math.sin(t * 2 + ax2 * 0.03) * 10;
         rect(ax2, ay2, 6, 16, 'rgba(56, 176, 0, 0.22)');
         rect(ax2, ay2 + 6, 6, 10, 'rgba(0, 187, 249, 0.18)');
       }
 
-      const vel = estado === 8 ? 165 : 35;
+      const vel = estado === 11 ? 165 : 35;
       for (let i = 0; i < 55; i++) {
         const sx = W - ((t * vel + i * 53) % W);
         const sy = (i * 37) % (H * 0.72);
-        rect(sx, sy, estado === 8 ? 6 : 2, 2, i % 3 === 0 ? '#ffd166' : '#fff');
+        rect(sx, sy, estado === 11 ? 6 : 2, 2, i % 3 === 0 ? '#ffd166' : '#fff');
       }
 
-      // Silueta lejana de Papá Noel y sus renos cruzando la luna
+      // Luna y trineo de Papá Noel
       const lx = Math.floor(W * 0.78), ly = Math.floor(H * 0.18);
       rect(lx, ly, 26, 26, '#fff3b0');
       const sxSanta = W - ((t * 22) % (W + 80));
-      rect(sxSanta, ly + 8, 14, 5, '#d90429'); // Trineo
-      rect(sxSanta + 18, ly + 6, 6, 4, '#7f4f24'); // Reno 1
-      rect(sxSanta + 27, ly + 5, 6, 4, '#7f4f24'); // Reno 2
-      rect(sxSanta + 33, ly + 5, 2, 2, '#d90429'); // Nariz roja
+      rect(sxSanta, ly + 8, 14, 5, '#d90429');
+      rect(sxSanta + 18, ly + 6, 6, 4, '#7f4f24');
+      rect(sxSanta + 27, ly + 5, 6, 4, '#7f4f24');
+      rect(sxSanta + 33, ly + 5, 2, 2, '#d90429');
 
       // Nubes
       for (let i = 0; i < 7; i++) {
@@ -558,17 +614,17 @@
         rect(x, marY + ola, 14, 3, '#0077b6');
       }
 
-      if (estado === 8) avionX += 4.3;
+      if (estado === 11) avionX += 4.3;
       const ax = Math.floor(W * 0.38 + avionX);
       const ay = Math.floor(H * 0.44 + Math.sin(t * 4) * 4);
 
-      dibujarAvionDetallado(ax, ay, t, estado === 8);
+      dibujarAvionDetallado(ax, ay, t, estado === 11);
 
-      if (estado === 7) {
+      if (estado === 10) {
         dibujarFlecha(ax + 12, ay - 14, t);
         hotspot = { x: ax - 35, y: ay - 35, w: 100, h: 70 };
-      } else if (estado === 8 && ax > W + 45) {
-        estado = 9;
+      } else if (estado === 11 && ax > W + 45) {
+        estado = 12;
         paracaidasY = -20;
       }
     }
@@ -593,16 +649,32 @@
       if (Math.floor(t * 6) % 2 === 0) rect(ax + 6, ay + 17, 3, 3, '#d90429');
     }
 
-    // --- ESCENAS 9 y 10: SKYLINE DE NUEVA YORK ---
+    // --- ESCENAS 12 y 13: SKYLINE DE NUEVA YORK ---
     function escenaNuevaYork(t) {
       rect(0, 0, W, H, '#081021');
       for (let i = 0; i < 48; i++) {
         rect((i * 67) % W, (i * 31) % (H * 0.55), 2, 2, '#fff');
       }
 
+      // Fuegos artificiales festivos sobre Manhattan
+      if (t - ultimoFuego > 1.8) {
+        ultimoFuego = t;
+        lanzarFuegoArtificial(W * (0.2 + Math.random() * 0.6), H * (0.14 + Math.random() * 0.18));
+      }
+
       const base = Math.floor(H * 0.84);
       const cx = Math.floor(W / 2);
 
+      // Puente de Brooklyn al fondo a la derecha
+      const brX = cx + 80;
+      rect(brX + 18, base - 45, 8, 45, '#475569');
+      rect(brX + 68, base - 45, 8, 45, '#475569');
+      rect(brX, base - 16, 95, 4, '#64748b');
+      for (let cx2 = brX; cx2 < brX + 90; cx2 += 6) {
+        rect(cx2, base - 18, 2, 2, '#ffd166');
+      }
+
+      // Rascacielos de Manhattan
       const edificios = [
         { dx: -135, w: 32, h: 95,  c: '#1e293b' },
         { dx: -98,  w: 38, h: 130, c: '#0f172a' },
@@ -641,12 +713,13 @@
       rect(libX + 14, base - 62, 3, 14, '#52b788');
       rect(libX + 13, base - 66, 5, 5, '#ffd166');
 
+      // Río Hudson
       rect(0, base, W, H - base, '#03045e');
       for (let rx = cx - 120; rx < cx + 130; rx += 18) {
         rect(rx, base + 8 + ((rx / 18) % 3) * 8, 10, 2, 'rgba(255, 209, 102, 0.3)');
       }
 
-      if (estado === 9) {
+      if (estado === 12) {
         const targetY = Math.floor(H * 0.28);
         if (paracaidasY < targetY) paracaidasY += 0.6;
         const sy = Math.floor(paracaidasY + Math.sin(t * 3) * 3);
@@ -658,7 +731,7 @@
         rect(sx + 38, sy - 14, 2, 14, '#cbd5e1');
 
         const seg = segMusica();
-        const listo = seg >= 85; // 1:25 exacto
+        const listo = seg >= 85; // Minuto 1:25 exacto
 
         const borde = listo ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000';
         rect(sx - 2, sy - 2, 52, 36, borde);
@@ -683,22 +756,29 @@
       const t = now / 1000;
       ctx.clearRect(0, 0, W, H);
 
-      if (estado === 0 || estado === 1) {
+      if (estado <= 3) {
         escenaExterior(t);
-      } else if (estado >= 2 && estado <= 6) {
+      } else if (estado >= 4 && estado <= 9) {
         escenaSalon(t);
-      } else if (estado === 7 || estado === 8) {
+      } else if (estado === 10 || estado === 11) {
         escenaVuelo(t);
-      } else if (estado >= 9) {
+      } else if (estado >= 12) {
         escenaNuevaYork(t);
       }
 
-      if (estado <= 1 || estado >= 9) {
+      if (estado <= 3 || estado >= 12) {
         for (let p of nieve) {
           p.y += p.vy; p.x += p.vx;
           if (p.y > H) { p.y = 0; p.x = Math.random() * W; }
           rect(p.x, p.y, p.s, p.s, '#fff');
         }
+      }
+
+      for (let i = fuegos.length - 1; i >= 0; i--) {
+        const f = fuegos[i];
+        f.x += f.vx; f.y += f.vy; f.vy += 0.03; f.vida--;
+        rect(f.x, f.y, 2, 2, f.c);
+        if (f.vida <= 0) fuegos.splice(i, 1);
       }
 
       for (let i = chispas.length - 1; i >= 0; i--) {
@@ -718,6 +798,8 @@
     requestAnimationFrame(loop);
 
     function manejarToque(clientX, clientY) {
+      iniciarAudioSiNoSuena();
+
       const px = clientX / PIX;
       const py = clientY / PIX;
 
@@ -728,29 +810,33 @@
 
       if (!dentro) return;
 
-      lanzarChispas(px, py, '#ffd166', 20);
+      lanzarChispas(px, py, '#ffd166', 22);
 
       if (estado === 0) {
-        iniciarAudioSiNoSuena();
-        estado = 1; // Viste al muñeco de nieve
+        estado = 1; // Enciende farolillo
       } else if (estado === 1) {
-        iniciarAudioSiNoSuena();
-        estado = 2; // Entra a la cabaña
+        estado = 2; // Viste muñeco de nieve
       } else if (estado === 2) {
-        estado = 3; // Enciende la chimenea
+        estado = 3; // Ilumina pino nevado
       } else if (estado === 3) {
-        estado = 4; // Pone galletas para Santa
+        estado = 4; // Entra a la cabaña
       } else if (estado === 4) {
-        estado = 5; // Enciende el árbol y regalos
+        estado = 5; // Enciende chimenea
       } else if (estado === 5) {
-        estado = 6; // Abre el regalo dorado
+        estado = 6; // Llena calcetines navideños
       } else if (estado === 6) {
-        estado = 7; // Coge los billetes y despega
-        avionX = 0;
+        estado = 7; // Pone galletas para Santa
       } else if (estado === 7) {
-        estado = 8; // Activa turbo del avión
-      } else if (estado === 9 && segMusica() >= 85) {
-        estado = 10;
+        estado = 8; // Ilumina árbol y regalos
+      } else if (estado === 8) {
+        estado = 9; // Abre regalo dorado
+      } else if (estado === 9) {
+        estado = 10; // Coge billetes y despega
+        avionX = 0;
+      } else if (estado === 10) {
+        estado = 11; // Activa turbo del avión
+      } else if (estado === 12 && segMusica() >= 85) {
+        estado = 13;
         hotspot = { x: 0, y: 0, w: 0, h: 0 };
         document.getElementById('tarjeta-final').classList.add('visible');
         explosionConfeti();
@@ -758,11 +844,12 @@
     }
 
     canvas.addEventListener('click', (e) => manejarToque(e.clientX, e.clientY));
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        manejarToque(e.touches[0].clientX, e.touches[0].clientY);
+    canvas.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length > 0) {
+        e.preventDefault();
+        manejarToque(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
       }
-    }, { passive: true });
+    }, { passive: false });
   </script>
 </body>
 </html>
