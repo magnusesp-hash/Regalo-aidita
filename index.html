@@ -2,180 +2,151 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Regalo para Aidita</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🎄 Misión Navideña: Regalo para Aidita ✈️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg-night: #0b132b;
+      --bg-sky: #1c2541;
+      --red-xmas: #d90429;
+      --red-dark: #8d0801;
+      --gold: #ffd166;
+      --gold-dark: #e09f3e;
+      --green-xmas: #2b9348;
+      --snow: #f8f9fa;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      image-rendering: pixelated;
     }
+
     body {
       margin: 0;
       height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-night) 0%, var(--bg-sky) 75%, #2b3a67 100%);
+      font-family: 'Press Start 2P', monospace;
+      color: var(--snow);
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
-      background: #fdf6f0;
-      font-family: system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-    }
-    .sobre-contenedor {
-      position: relative;
-      cursor: pointer;
-      text-align: center;
       user-select: none;
     }
-    .sobre {
-      position: relative;
-      width: 300px;
-      height: 200px;
-      background: #d94e4e;
-      border-radius: 0 0 12px 12px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      transition: transform 0.3s;
-    }
-    .sobre:active {
-      transform: scale(0.97);
-    }
-    .solapa {
-      position: absolute;
+
+    /* Lienzo de nieve y partículas pixeladas */
+    #pixel-canvas {
+      position: fixed;
       top: 0;
       left: 0;
-      width: 0;
-      height: 0;
-      border-left: 150px solid transparent;
-      border-right: 150px solid transparent;
-      border-top: 115px solid #b83b3b;
-      transform-origin: top;
-      transition: transform 0.6s ease;
-      z-index: 3;
-    }
-    .abierto .solapa {
-      transform: rotateX(180deg);
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
       z-index: 1;
     }
-    .tarjeta {
-      position: absolute;
-      width: 260px;
-      background: white;
-      padding: 22px 18px;
-      border-radius: 10px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-      text-align: center;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.7s ease 0.25s;
-      z-index: 2;
-      pointer-events: none;
-    }
-    .abierto .tarjeta {
-      opacity: 1;
-      transform: translateY(-45px);
-      z-index: 4;
-      pointer-events: auto;
-    }
-    .texto-exterior {
-      color: white;
-      font-weight: bold;
-      font-size: 1.15rem;
-      margin-top: 65px;
-      z-index: 2;
-    }
-    .abierto .texto-exterior {
-      display: none;
-    }
-    .boton-pdf {
-      display: inline-block;
-      margin-top: 14px;
-      padding: 12px 20px;
-      background: #d94e4e;
-      color: white;
-      text-decoration: none;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 0.95rem;
-    }
-    #reproductor-oculto {
+
+    /* Suelo nevado pixel art abajo */
+    .suelo-nieve {
       position: fixed;
       bottom: 0;
-      right: 0;
-      width: 200px;
-      height: 200px;
-      opacity: 0.01;
-      pointer-events: none;
-      z-index: -1;
-    }
-  </style>
-</head>
-<body>
-
-  <div class="sobre-contenedor" id="contenedor">
-    <div class="sobre" id="sobre">
-      <div class="solapa"></div>
-      <div class="texto-exterior">Toca para abrir tu regalo ✈️</div>
-      <div class="tarjeta">
-        <h3 style="margin: 0 0 8px; color: #222;">¡Nos vamos de viaje!</h3>
-        <p style="margin: 0; font-size: 0.92rem; color: #555;">Prepara las maletas...</p>
-        <a href="https://drive.google.com/file/d/1s_URVAJ1rO64x-qlUqb54a4jKX88mUFd/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="boton-pdf" onclick="event.stopPropagation()">Ver billetes (PDF)</a>
-      </div>
-    </div>
-  </div>
-
-  <div id="reproductor-oculto">
-    <div id="player"></div>
-  </div>
-
-  <script>
-    var tag = document.createElement('script');
-    tag.src = "https://www.youtube.com/iframe_api";
-    var firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-    var player;
-    var listo = false;
-
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player('player', {
-        height: '200',
-        width: '200',
-        videoId: 'daAG5JfNNFQ',
-        playerVars: {
-          'autoplay': 0,
-          'controls': 0,
-          'playsinline': 1,
-          'rel': 0
-        },
-        events: {
-          'onReady': function() {
-            listo = true;
-          }
-        }
-      });
+      left: 0;
+      width: 100%;
+      height: 48px;
+      background: var(--snow);
+      box-shadow: 0 -6px 0 #cbd5e1, 0 -12px 0 rgba(255,255,255,0.2);
+      z-index: 2;
     }
 
-    var sobreAbierto = false;
-    function abrirSobre() {
-      if (sobreAbierto) return;
-      sobreAbierto = true;
-      document.getElementById('sobre').classList.add('abierto');
-      if (listo && player && typeof player.playVideo === 'function') {
-        player.unMute();
-        player.setVolume(100);
-        player.playVideo();
-      }
+    /* Árboles pixelados decorativos en las esquinas */
+    .arbol {
+      position: fixed;
+      bottom: 48px;
+      width: 0;
+      height: 0;
+      border-left: 36px solid transparent;
+      border-right: 36px solid transparent;
+      border-bottom: 54px solid var(--green-xmas);
+      z-index: 2;
+      filter: drop-shadow(4px 0 0 #1b4332);
+    }
+    .arbol::before {
+      content: '';
+      position: absolute;
+      top: -28px;
+      left: -26px;
+      border-left: 26px solid transparent;
+      border-right: 26px solid transparent;
+      border-bottom: 40px solid #38b000;
+    }
+    .arbol::after {
+      content: '★';
+      position: absolute;
+      top: -42px;
+      left: -8px;
+      color: var(--gold);
+      font-size: 14px;
+      text-shadow: 2px 2px 0 #000;
+    }
+    .arbol.izq { left: 20px; }
+    .arbol.der { right: 20px; }
+
+    /* Contenedor principal */
+    .escena {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 92%;
+      max-width: 420px;
+      text-align: center;
     }
 
-    var contenedor = document.getElementById('contenedor');
-    contenedor.addEventListener('click', abrirSobre);
-    contenedor.addEventListener('touchstart', function(e) {
-      if (e.target.tagName !== 'A') {
-        abrirSobre();
-      }
-    }, { passive: true });
-  </script>
+    /* Cartel superior estilo RPG */
+    .hud-banner {
+      background: #111827;
+      border: 4px solid var(--gold);
+      box-shadow: 0 0 0 4px #000, 0 8px 0 rgba(0,0,0,0.5);
+      padding: 12px 16px;
+      margin-bottom: 28px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
 
-</body>
-</html>
+    /* SOBRE REGALO 64-BITS */
+    .sobre-wrapper {
+      cursor: pointer;
+      animation: flotar 2s steps(4) infinite;
+      transition: transform 0.2s;
+    }
+
+    @keyframes flotar {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .sobre-wrapper.temblar {
+      animation: temblor 0.15s steps(2) infinite;
+    }
+
+    @keyframes temblor {
+      0% { transform: translate(-4px, 0) rotate(-2deg); }
+      50% { transform: translate(4px, -2px) rotate(2deg); }
+      100% { transform: translate(-4px, 0) rotate(-2deg); }
+    }
+
+    .sobre-pixel {
+      position: relative;
+      width: 260px;
+      height: 170px;
+      background: var(--red-xmas);
+      border: 4px solid
