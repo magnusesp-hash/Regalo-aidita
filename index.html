@@ -149,4 +149,446 @@
       width: 260px;
       height: 170px;
       background: var(--red-xmas);
-      border: 4px solid
+      border: 4px solid #000;
+      box-shadow:
+        inset -8px -8px 0 var(--red-dark),
+        inset 6px 6px 0 #ff4d6d,
+        0 10px 0 #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Cinta dorada vertical del regalo */
+    .cinta-vertical {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 28px;
+      transform: translateX(-50%);
+      background: var(--gold);
+      border-left: 4px solid #000;
+      border-right: 4px solid #000;
+      z-index: 2;
+    }
+
+    /* Solapa del sobre */
+    .solapa-pixel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 126px solid transparent;
+      border-right: 126px solid transparent;
+      border-top: 95px solid var(--red-dark);
+      transform-origin: top;
+      transition: transform 0.6s steps(6);
+      z-index: 3;
+    }
+
+    .sobre-wrapper.abierto .solapa-pixel {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Sello central de estrella/regalo */
+    .sello-pixel {
+      position: relative;
+      z-index: 4;
+      width: 52px;
+      height: 52px;
+      background: var(--green-xmas);
+      border: 4px solid #000;
+      box-shadow: inset -4px -4px 0 #1b4332, 0 4px 0 #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      color: var(--gold);
+      transition: opacity 0.3s;
+    }
+
+    .sobre-wrapper.abierto .sello-pixel {
+      opacity: 0;
+    }
+
+    .texto-start {
+      margin-top: 26px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000;
+      animation: parpadeo 1s steps(2) infinite;
+    }
+
+    @keyframes parpadeo {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.2; }
+    }
+
+    /* FASE 2: PANTALLA DE CARGA MUSICAL (INTRO) */
+    .panel-carga {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      background: #111827;
+      border: 4px solid #fff;
+      box-shadow: 0 0 0 4px #000, 0 10px 0 #000;
+      padding: 24px 18px;
+      width: 100%;
+    }
+
+    .panel-carga.visible {
+      display: flex;
+    }
+
+    .avion-pista {
+      width: 100%;
+      height: 36px;
+      position: relative;
+      margin: 12px 0;
+      border-bottom: 4px dashed var(--gold);
+    }
+
+    .avion-sprite {
+      position: absolute;
+      left: 0%;
+      bottom: 4px;
+      font-size: 22px;
+      transition: left 0.2s linear;
+    }
+
+    .barra-exterior {
+      width: 100%;
+      height: 26px;
+      background: #000;
+      border: 4px solid var(--gold);
+      padding: 2px;
+      margin-top: 10px;
+    }
+
+    .barra-progreso {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--green-xmas),
+        var(--green-xmas) 12px,
+        #38b000 12px,
+        #38b000 24px
+      );
+      transition: width 0.2s linear;
+    }
+
+    /* FASE 3: TARJETA FINAL CON LOS BILLETES */
+    .tarjeta-final {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      background: #fff8e7;
+      color: #111827;
+      border: 4px solid #000;
+      box-shadow:
+        inset -6px -6px 0 #e6ccb2,
+        0 0 0 4px var(--gold),
+        0 0 0 8px #000,
+        0 14px 0 rgba(0,0,0,0.6);
+      padding: 22px 16px;
+      width: 100%;
+      animation: aparecerPop 0.5s steps(5) forwards;
+    }
+
+    .tarjeta-final.visible {
+      display: flex;
+    }
+
+    @keyframes aparecerPop {
+      0% { transform: scale(0.3); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .badge-mision {
+      background: var(--red-xmas);
+      color: #fff;
+      border: 3px solid #000;
+      padding: 6px 10px;
+      font-size: 9px;
+      margin-bottom: 14px;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    .titulo-viaje {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--red-dark);
+      margin: 6px 0 12px;
+      text-shadow: 2px 2px 0 var(--gold);
+    }
+
+    .subtitulo-viaje {
+      font-size: 10px;
+      line-height: 1.7;
+      color: #333;
+      margin: 0 0 18px;
+    }
+
+    .boton-arcade {
+      display: inline-block;
+      background: var(--green-xmas);
+      color: #fff;
+      text-decoration: none;
+      font-size: 11px;
+      line-height: 1.4;
+      padding: 14px 16px;
+      border: 4px solid #000;
+      box-shadow: inset -4px -4px 0 #1b4332, inset 4px 4px 0 #52b788, 0 6px 0 #000;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .boton-arcade:active {
+      transform: translateY(4px);
+      box-shadow: inset -4px -4px 0 #1b4332, 0 2px 0 #000;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* Reproductor de YouTube semi-invisible para móviles */
+    #reproductor-oculto {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 200px;
+      height: 200px;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="pixel-canvas"></canvas>
+  <div class="arbol izq"></div>
+  <div class="arbol der"></div>
+  <div class="suelo-nieve"></div>
+
+  <div class="escena">
+    <div class="hud-banner" id="hud">
+      ❄️ EDICIÓN NAVIDAD 64-BIT ❄️<br>PARA: AIDITA
+    </div>
+
+    <!-- FASE 1: SOBRE REGALO -->
+    <div id="fase-sobre" class="sobre-wrapper">
+      <div class="sobre-pixel" id="sobre">
+        <div class="solapa-pixel"></div>
+        <div class="cinta-vertical"></div>
+        <div class="sello-pixel">★</div>
+      </div>
+      <div class="texto-start" id="txt-start">▶ TOCA PARA ABRIR<br>TU REGALO ◀</div>
+    </div>
+
+    <!-- FASE 2: INTRO ANIMADA MIENTRAS ROMPE LA CANCIÓN -->
+    <div id="fase-carga" class="panel-carga">
+      <div style="font-size: 11px; color: var(--gold); line-height: 1.6;" id="texto-carga">
+        🎵 SUBE EL VOLUMEN...<br>PREPARANDO SORPRESA
+      </div>
+      <div class="avion-pista">
+        <div class="avion-sprite" id="avion">✈️</div>
+      </div>
+      <div class="barra-exterior">
+        <div class="barra-progreso" id="barra"></div>
+      </div>
+      <div style="font-size: 9px; color: #94a3b8; margin-top: 12px;" id="porcentaje">0%</div>
+    </div>
+
+    <!-- FASE 3: BILLETES DESBLOQUEADOS -->
+    <div id="fase-final" class="tarjeta-final">
+      <div class="badge-mision">★ REGALO DESBLOQUEADO ★</div>
+      <div class="titulo-viaje">¡FELIZ NAVIDAD,<br>AIDITA! 🎄✈️</div>
+      <p class="subtitulo-viaje">
+        PREPARA LAS MALETAS,<br>
+        NOS VAMOS DE VIAJE.<br>
+        AQUÍ TIENES TUS BILLETES:
+      </p>
+      <a href="https://drive.google.com/file/d/1s_URVAJ1rO64x-qlUqb54a4jKX88mUFd/view?usp=drive_link"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="boton-arcade"
+         onclick="event.stopPropagation()">
+        🎫 VER BILLETES (PDF)
+      </a>
+    </div>
+  </div>
+
+  <div id="reproductor-oculto">
+    <div id="player"></div>
+  </div>
+
+  <script>
+    /* --- 1. MOTOR DE NIEVE Y CONFETI PIXEL ART --- */
+    const canvas = document.getElementById('pixel-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const copos = [];
+    const coloresConfeti = ['#ffd166', '#d90429', '#38b000', '#00bbf9', '#ffffff'];
+    let modoFiesta = false;
+
+    for (let i = 0; i < 65; i++) {
+      copos.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() > 0.5 ? 6 : 4,
+        speedY: 1 + Math.random() * 2,
+        speedX: (Math.random() - 0.5) * 1.2,
+        color: '#ffffff'
+      });
+    }
+
+    function activarConfeti() {
+      modoFiesta = true;
+      for (let i = 0; i < 80; i++) {
+        copos.push({
+          x: width / 2 + (Math.random() - 0.5) * 120,
+          y: height / 2,
+          size: 8,
+          speedY: -4 - Math.random() * 6,
+          speedX: (Math.random() - 0.5) * 10,
+          gravity: 0.25,
+          color: coloresConfeti[Math.floor(Math.random() * coloresConfeti.length)],
+          esConfeti: true
+        });
+      }
+    }
+
+    function animarCanvas() {
+      ctx.clearRect(0, 0, width, height);
+      for (let c of copos) {
+        if (c.esConfeti) {
+          c.speedY += c.gravity;
+          c.x += c.speedX;
+          c.y += c.speedY;
+        } else {
+          c.y += c.speedY;
+          c.x += c.speedX;
+          if (c.y > height) { c.y = -10; c.x = Math.random() * width; }
+          if (c.x > width) c.x = 0;
+          if (c.x < 0) c.x = width;
+        }
+        ctx.fillStyle = c.color;
+        ctx.fillRect(Math.floor(c.x / 4) * 4, Math.floor(c.y / 4) * 4, c.size, c.size);
+      }
+      requestAnimationFrame(animarCanvas);
+    }
+    animarCanvas();
+
+    /* --- 2. API DE YOUTUBE --- */
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    var player;
+    var ytListo = false;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        height: '200',
+        width: '200',
+        videoId: 'daAG5JfNNFQ',
+        playerVars: {
+          'autoplay': 0,
+          'controls': 0,
+          'playsinline': 1,
+          'rel': 0
+        },
+        events: {
+          'onReady': function() { ytListo = true; }
+        }
+      });
+    }
+
+    /* --- 3. SECUENCIA DE INTRO Y REVELACIÓN --- */
+    let iniciado = false;
+
+    function iniciarRegalo() {
+      if (iniciado) return;
+      iniciado = true;
+
+      // Arrancar la música de YouTube al instante
+      if (ytListo && player && typeof player.playVideo === 'function') {
+        player.unMute();
+        player.setVolume(100);
+        player.playVideo();
+      }
+
+      const faseSobre = document.getElementById('fase-sobre');
+      const txtStart = document.getElementById('txt-start');
+      txtStart.innerHTML = "¡ABRIENDO REGALO...!";
+      faseSobre.classList.add('temblar');
+
+      // Paso 1 (1.5s): Se abre la solapa del sobre
+      setTimeout(() => {
+        faseSobre.classList.remove('temblar');
+        faseSobre.classList.add('abierto');
+      }, 1500);
+
+      // Paso 2 (2.5s): Aparece la barra de progreso retro mientras sube la canción
+      setTimeout(() => {
+        faseSobre.classList.add('oculto');
+        const faseCarga = document.getElementById('fase-carga');
+        faseCarga.classList.add('visible');
+
+        let progreso = 0;
+        const barra = document.getElementById('barra');
+        const avion = document.getElementById('avion');
+        const porcentaje = document.getElementById('porcentaje');
+        const textoCarga = document.getElementById('texto-carga');
+
+        // Dura ~6.5 segundos para dar tiempo a que rompa Fairytale of New York
+        const intervalo = setInterval(() => {
+          progreso += 2;
+          if (progreso > 100) progreso = 100;
+
+          barra.style.width = progreso + '%';
+          avion.style.left = Math.min(progreso, 88) + '%';
+          porcentaje.innerText = progreso + '%';
+
+          if (progreso === 40) {
+            textoCarga.innerHTML = "❄️ CALCULANDO RUTA...<br>DESTINO SECRETO";
+          } else if (progreso === 76) {
+            textoCarga.innerHTML = "🎄 ¡CASI LISTO!<br>ABROCHANDO CINTURONES";
+          }
+
+          if (progreso >= 100) {
+            clearInterval(intervalo);
+            setTimeout(() => {
+              faseCarga.classList.add('oculto');
+              document.getElementById('hud').classList.add('oculto');
+              document.getElementById('fase-final').classList.add('visible');
+              activarConfeti();
+            }, 400);
+          }
+        }, 130);
+      }, 2500);
+    }
+
+    const zonaToque = document.getElementById('fase-sobre');
+    zonaToque.addEventListener('click', iniciarRegalo);
+    zonaToque.addEventListener('touchstart', iniciarRegalo, { passive: true });
+  </script>
+
+</body>
+</html>
