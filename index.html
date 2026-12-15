@@ -105,7 +105,7 @@
     window.addEventListener('resize', ajustar);
     ajustar();
 
-    const nieve = Array.from({ length: 145 }, () => ({
+    const nieve = Array.from({ length: 150 }, () => ({
       x: Math.random() * 900,
       y: Math.random() * 900,
       vy: 0.4 + Math.random() * 0.75,
@@ -131,9 +131,9 @@
     }
 
     function lanzarCorazones(cx, cy) {
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         corazones.push({
-          x: cx + (Math.random() - 0.5) * 16,
+          x: cx + (Math.random() - 0.5) * 18,
           y: cy,
           vy: -0.6 - Math.random() * 0.6,
           vida: 55 + i * 8
@@ -159,7 +159,7 @@
 
     function explosionConfeti() {
       const cols = ['#ffd166', '#d90429', '#38b000', '#00bbf9', '#ffffff', '#ff9f1c'];
-      for (let i = 0; i < 250; i++) {
+      for (let i = 0; i < 260; i++) {
         confeti.push({
           x: W / 2, y: H * 0.42,
           vx: (Math.random() - 0.5) * 8,
@@ -190,31 +190,6 @@
       rect(x - 1, fy + 6, 3, 2, '#ffd166');
     }
 
-    /* ESTADOS (28 INTERACCIONES EN 5 ESCENAS):
-       0: Exterior - Encender farolillo
-       1: Exterior - Encender luces del tejado
-       2: Exterior - Vestir muñeco de nieve
-       3: Exterior - Iluminar pino izquierdo
-       4: Exterior - Iluminar pino derecho
-       5: Exterior - Cazar 3 copos dorados mágicos
-       6: Exterior - Abrir puerta de la cabaña
-       7: Salón - Encender fuego de la chimenea
-       8: Salón - Llenar calcetines navideños
-       9: Salón - Acariciar al gatito de la alfombra
-       10: Salón - Poner galletas para Santa
-       11: Salón - Preparar maleta roja
-       12: Salón - Encender estrella del árbol
-       13: Salón - Abrir regalo dorado (zoom)
-       14: Salón - Coger billetes dorados
-       15: Minijuego Trineo de Santa - Atrapar 5 regalos que caen en paracaídas
-       16: Vuelo Atlántico - Recoger 10 estrellas doradas con el avión
-       17: Vuelo Atlántico - Turbo final cruzando el océano
-       18: Nueva York - Encender luces de los rascacielos
-       19: Nueva York - Encender antorcha de la Estatua de la Libertad
-       20: Nueva York - Iluminar gran árbol de Rockefeller Center
-       21: Nueva York - Abrir cofre monumental en el pedestal (en el 1:25)
-       22: Final con tarjeta y confeti
-    */
     let estado = 0;
     let musicaIniciada = false;
     let zoomActual = 1;
@@ -297,12 +272,12 @@
       }
     }
 
-    // --- ESCENAS 0 a 6: EXTERIOR CABAÑA NEVADA ---
+    // --- ESCENAS 0 a 8: EXTERIOR CABAÑA NEVADA ---
     function escenaExterior(t) {
       rect(0, 0, W, H, '#081021');
       rect(0, H * 0.38, W, H * 0.62, '#0f1c38');
 
-      for (let i = 0; i < 55; i++) {
+      for (let i = 0; i < 60; i++) {
         const sx = (i * 73) % W;
         const sy = (i * 41) % (H * 0.55);
         rect(sx, sy, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2, (Math.floor(t * 2.5) + i) % 2 === 0 ? '#fff' : '#64748b');
@@ -327,11 +302,18 @@
 
       const cx = Math.floor(W / 2);
 
+      for (let vx = cx - 170; vx <= cx + 170; vx += 18) {
+        rect(vx, sueloY + 12, 4, 16, '#5c2c16');
+        rect(vx, sueloY + 10, 4, 2, '#fff');
+      }
+      rect(cx - 170, sueloY + 16, 344, 3, '#7f4f24');
+
       const pinoIzqX = cx - 108;
       const pinoDerX = cx + 114;
-      dibujarPinoDetallado(pinoIzqX, sueloY + 4, 1.35, estado >= 4, t);
-      dibujarPinoDetallado(pinoDerX, sueloY + 4, 1.4, estado >= 5, t);
+      dibujarPinoDetallado(pinoIzqX, sueloY + 4, 1.35, estado >= 6, t);
+      dibujarPinoDetallado(pinoDerX, sueloY + 4, 1.4, estado >= 7, t);
       dibujarPinoDetallado(cx - 152, sueloY + 10, 1.1, false, t);
+      dibujarPinoDetallado(cx + 155, sueloY + 10, 1.1, false, t);
 
       const cabW = 136, cabH = 82;
       const cabX = cx - cabW / 2, cabY = sueloY - cabH;
@@ -383,6 +365,12 @@
       rect(px + 15, py + 6, 3, 3, '#ffd166');
       rect(px + 25, py + 24, 3, 3, '#ffd166');
 
+      const buzX = cx - 48, buzY = sueloY - 22;
+      rect(buzX + 4, buzY + 8, 3, 14, '#5c2c16');
+      rect(buzX, buzY, 12, 8, '#d90429');
+      rect(buzX + 1, buzY - 2, 10, 2, '#fff');
+      if (estado >= 3) rect(buzX + 10, buzY - 4, 2, 6, '#ffd166');
+
       const farX = px - 12, farY = py + 10;
       rect(farX + 2, farY - 4, 3, 4, '#1e293b');
       rect(farX, farY, 7, 10, estado >= 1 ? '#ffd166' : '#475569');
@@ -400,13 +388,22 @@
       rect(mx - 16, my - 25, 7, 2, '#5c2c16');
       rect(mx + 9, my - 25, 7, 2, '#5c2c16');
 
-      if (estado >= 3) {
+      if (estado >= 4) {
         rect(mx - 8, my - 28, 16, 4, '#d90429');
         rect(mx + 3, my - 24, 4, 8, '#d90429');
         rect(mx - 9, my - 40, 18, 3, '#111827');
         rect(mx - 6, my - 48, 12, 8, '#111827');
         rect(mx - 6, my - 42, 12, 2, '#ffd166');
       }
+
+      const renX = cx + 76, renY = sueloY - 12;
+      rect(renX, renY, 14, 8, '#7f4f24');
+      rect(renX + 2, renY + 8, 2, 5, '#5c2c16');
+      rect(renX + 10, renY + 8, 2, 5, '#5c2c16');
+      rect(renX - 4, renY - 6, 7, 7, '#9c6644');
+      rect(renX - 5, renY - 3, 2, 2, '#d90429');
+      rect(renX - 2, renY - 10, 2, 4, '#ddb892');
+      rect(renX + 2, renY - 10, 2, 4, '#ddb892');
 
       if (estado === 0) {
         dibujarFlecha(farX + 3, farY - 6, t);
@@ -415,16 +412,21 @@
         dibujarFlecha(cx, cabY - 2, t);
         hotspot = { x: cabX, y: cabY - 15, w: cabW, h: 25 };
       } else if (estado === 2) {
+        dibujarFlecha(buzX + 6, buzY - 6, t);
+        hotspot = { x: buzX - 15, y: buzY - 25, w: 45, h: 50 };
+      } else if (estado === 3) {
         dibujarFlecha(mx, my - 44, t);
         hotspot = { x: mx - 25, y: my - 55, w: 50, h: 65 };
-      } else if (estado === 3) {
+      } else if (estado === 4) {
+        dibujarFlecha(renX + 4, renY - 14, t);
+        hotspot = { x: renX - 18, y: renY - 25, w: 48, h: 48 };
+      } else if (estado === 5) {
         dibujarFlecha(pinoIzqX, sueloY - 76, t);
         hotspot = { x: pinoIzqX - 30, y: sueloY - 85, w: 60, h: 90 };
-      } else if (estado === 4) {
+      } else if (estado === 6) {
         dibujarFlecha(pinoDerX, sueloY - 80, t);
         hotspot = { x: pinoDerX - 30, y: sueloY - 90, w: 60, h: 95 };
-      } else if (estado === 5) {
-        // Minijuego: Cazar 3 copos dorados mágicos que caen del cielo
+      } else if (estado === 7) {
         copoDorado.y += copoDorado.vy;
         copoDorado.x += Math.sin(t * 3) * 0.4;
         if (copoDorado.y > sueloY - 10) copoDorado.y = H * 0.18;
@@ -435,15 +437,15 @@
         rect(cx2 - 8, cy2 - 2, 16, 4, '#fff3b0');
         dibujarFlecha(cx2, cy2 - 10, t);
         hotspot = { x: cx2 - 30, y: cy2 - 30, w: 60, h: 60 };
-      } else if (estado === 6) {
+      } else if (estado === 8) {
         dibujarFlecha(cx, py - 4, t);
         hotspot = { x: px - 25, y: py - 25, w: 82, h: 80 };
       }
     }
 
-    // --- ESCENAS 7 a 14: SALÓN NAVIDEÑO ---
+    // --- ESCENAS 9 a 18: SALÓN NAVIDEÑO SUPER DECORADO ---
     function escenaSalon(t) {
-      const targetZoom = estado === 14 ? 1.55 : 1.0;
+      const targetZoom = estado === 18 ? 1.55 : 1.0;
       zoomActual += (targetZoom - zoomActual) * 0.08;
 
       const cx = Math.floor(W / 2);
@@ -461,11 +463,17 @@
       rect(0, sueloY, W, H - sueloY, '#6f371b');
       for (let y = sueloY; y < H; y += 10) rect(0, y, W, 2, '#4a2511');
 
-      rect(cx - 115, sueloY + 6, 230, 38, '#9b2226');
-      rect(cx - 111, sueloY + 8, 222, 34, '#1b4332');
-      rect(cx - 107, sueloY + 10, 214, 30, '#ae2012');
+      for (let gx = 0; gx < W; gx += 12) {
+        const gy = 14 + Math.abs(Math.sin(gx * 0.04)) * 10;
+        rect(gx, gy, 12, 5, '#1b4332');
+        if (gx % 24 === 0) rect(gx + 4, gy + 2, 3, 3, '#d90429');
+      }
 
-      const winX = cx - 142, winY = sueloY - 120;
+      rect(cx - 120, sueloY + 6, 240, 38, '#9b2226');
+      rect(cx - 116, sueloY + 8, 232, 34, '#1b4332');
+      rect(cx - 112, sueloY + 10, 224, 30, '#ae2012');
+
+      const winX = cx - 146, winY = sueloY - 120;
       rect(winX - 4, winY - 4, 54, 66, '#5c2c16');
       rect(winX, winY, 46, 58, '#081021');
       rect(winX, winY + 44, 46, 14, '#f8f9fa');
@@ -474,23 +482,36 @@
       rect(winX + 22, winY, 2, 58, '#5c2c16');
       rect(winX, winY + 28, 46, 2, '#5c2c16');
 
-      const mesX = cx - 94, mesY = sueloY - 24;
+      const estX = cx - 92, estY = sueloY - 112;
+      rect(estX, estY, 34, 4, '#5c2c16');
+      rect(estX + 3, estY - 10, 4, 10, '#d90429');
+      rect(estX + 8, estY - 12, 4, 12, '#2b9348');
+      rect(estX + 13, estY - 9, 4, 9, '#0077b6');
+      rect(estX + 22, estY - 7, 3, 7, '#fff8e7');
+      rect(estX + 28, estY - 9, 3, 9, '#fff8e7');
+      if (estado >= 12) {
+        const fl = Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#f77f00';
+        rect(estX + 23, estY - 10, 2, 3, fl);
+        rect(estX + 29, estY - 12, 2, 3, fl);
+      }
+
+      const mesX = cx - 98, mesY = sueloY - 24;
       rect(mesX, mesY, 26, 4, '#7f4f24');
       rect(mesX + 4, mesY + 4, 4, 20, '#5c2c16');
       rect(mesX + 18, mesY + 4, 4, 20, '#5c2c16');
       rect(mesX + 3, mesY - 2, 11, 2, '#e2e8f0');
       rect(mesX + 16, mesY - 7, 6, 7, '#f8f9fa');
-      if (estado >= 11) {
+      if (estado >= 14) {
         rect(mesX + 4, mesY - 4, 4, 2, '#e09f3e');
         rect(mesX + 9, mesY - 4, 4, 2, '#e09f3e');
         rect(mesX + 6, mesY - 6, 4, 2, '#f4a261');
       }
 
-      const malX = cx + 14, malY = sueloY - 14;
+      const malX = cx + 10, malY = sueloY - 14;
       rect(malX, malY, 20, 14, '#9b2226');
       rect(malX + 2, malY + 2, 16, 10, '#ae2012');
       rect(malX + 7, malY - 3, 6, 3, '#5c2c16');
-      if (estado >= 12) rect(malX + 14, malY - 2, 5, 4, '#ffd166');
+      if (estado >= 16) rect(malX + 14, malY - 2, 5, 4, '#ffd166');
 
       const chimX = cx - 60, chimY = sueloY - 86;
       rect(chimX + 18, chimY - 46, 44, 30, '#ffd166');
@@ -513,7 +534,7 @@
       rect(chimX + 10, chimY + 8, 9, 3, '#fff');
       rect(chimX + 60, chimY + 8, 9, 14, '#2b9348');
       rect(chimX + 60, chimY + 8, 9, 3, '#fff');
-      if (estado >= 9) {
+      if (estado >= 11) {
         rect(chimX + 12, chimY + 3, 3, 5, '#fff');
         rect(chimX + 12, chimY + 4, 3, 2, '#d90429');
         rect(chimX + 62, chimY + 3, 5, 5, '#ffd166');
@@ -522,36 +543,50 @@
       rect(chimX + 18, chimY + 38, 44, 48, '#111827');
       rect(chimX + 24, chimY + 76, 32, 8, '#4a2511');
 
-      const catX = chimX + 14, catY = sueloY + 14;
-      rect(catX, catY, 14, 7, '#f4a261');
-      rect(catX + 11, catY - 4, 7, 6, '#f4a261');
-      rect(catX + 11, catY - 6, 2, 2, '#f4a261');
-      rect(catX + 16, catY - 6, 2, 2, '#f4a261');
-      const cola = estado >= 8 ? Math.floor(Math.sin(t * 6) * 3) : 0;
-      rect(catX - 5, catY + 2 + cola, 6, 2, '#e76f51');
+      // GATITO BRITISH SHORTHAIR GRIS EN LA ALFOMBRA (rechoncho, mofletudo y con ojos ámbar)
+      const catX = chimX + 14, catY = sueloY + 12;
+      // Cuerpo esponjoso y redondito gris azulado
+      rect(catX, catY, 16, 9, '#64748b');
+      rect(catX + 1, catY - 1, 14, 1, '#94a3b8'); // Lomo más claro
+      rect(catX + 1, catY + 9, 3, 2, '#475569');  // Patita trasera
+      rect(catX + 12, catY + 9, 3, 2, '#475569'); // Patita delantera
+      // Cabeza redonda con mofletes anchos típicos de British Shorthair
+      rect(catX + 11, catY - 7, 11, 8, '#64748b');
+      rect(catX + 10, catY - 5, 13, 5, '#94a3b8'); // Mofletes redondos
+      // Orejitas cortas y separadas
+      rect(catX + 11, catY - 9, 3, 2, '#475569');
+      rect(catX + 19, catY - 9, 3, 2, '#475569');
+      // Ojos grandes redondos color cobre/ámbar y naricita gris oscuro
+      rect(catX + 13, catY - 5, 2, 2, '#f59e0b');
+      rect(catX + 18, catY - 5, 2, 2, '#f59e0b');
+      rect(catX + 16, catY - 3, 2, 1, '#334155');
+      // Cola gruesa y esponjosa
+      const cola = estado >= 10 ? Math.floor(Math.sin(t * 6) * 3) : 0;
+      rect(catX - 6, catY + 3 + cola, 7, 3, '#475569');
+      rect(catX - 5, catY + 3 + cola, 5, 2, '#64748b');
 
-      if (estado === 7) {
+      if (estado === 9) {
         dibujarFlecha(chimX + 40, chimY + 56, t);
         hotspot = { x: chimX, y: chimY + 25, w: 80, h: 65 };
-      } else if (estado >= 8) {
+      } else if (estado >= 10) {
         const llama = Math.sin(t * 16) * 4;
         rect(chimX + 24, chimY + 52 - llama, 32, 26 + llama, '#f77f00');
         rect(chimX + 29, chimY + 58 - llama * 0.6, 22, 20 + llama * 0.6, '#fcbf49');
         rect(chimX + 34, chimY + 66, 12, 12, '#fff3b0');
       }
 
-      if (estado === 8) {
+      if (estado === 10) {
         dibujarFlecha(chimX + 39, chimY + 2, t);
         hotspot = { x: chimX + 5, y: chimY - 10, w: 70, h: 35 };
-      } else if (estado === 9) {
-        dibujarFlecha(catX + 8, catY - 10, t);
-        hotspot = { x: catX - 15, y: catY - 25, w: 45, h: 45 };
-      } else if (estado === 10) {
+      } else if (estado === 11) {
+        dibujarFlecha(estX + 26, estY - 14, t);
+        hotspot = { x: estX, y: estY - 25, w: 40, h: 35 };
+      } else if (estado === 12) {
+        dibujarFlecha(catX + 10, catY - 12, t);
+        hotspot = { x: catX - 15, y: catY - 28, w: 48, h: 48 };
+      } else if (estado === 13) {
         dibujarFlecha(mesX + 13, mesY - 12, t);
         hotspot = { x: mesX - 15, y: mesY - 30, w: 56, h: 55 };
-      } else if (estado === 11) {
-        dibujarFlecha(malX + 10, malY - 8, t);
-        hotspot = { x: malX - 15, y: malY - 25, w: 50, h: 45 };
       }
 
       rect(arbX - 7, sueloY - 18, 14, 18, '#3d1e10');
@@ -567,14 +602,28 @@
         rect(arbX - n.w / 2 + 4, sueloY - n.dy, n.w - 8, 5, '#2d6a4f');
       });
 
+      const trenOffset = estado >= 15 ? Math.sin(t * 2.5) * 28 : -20;
+      const trenX = arbX + trenOffset, trenY = sueloY - 6;
+      rect(trenX - 8, trenY, 16, 6, '#d90429');
+      rect(trenX - 6, trenY - 4, 6, 4, '#ffd166');
+      rect(trenX + 4, trenY - 5, 3, 5, '#111827');
+
+      if (estado === 14) {
+        dibujarFlecha(trenX, trenY - 10, t);
+        hotspot = { x: trenX - 25, y: trenY - 25, w: 55, h: 40 };
+      } else if (estado === 15) {
+        dibujarFlecha(malX + 10, malY - 8, t);
+        hotspot = { x: malX - 15, y: malY - 25, w: 50, h: 45 };
+      }
+
       const estY = sueloY - 122;
-      const estrellaEncendida = estado >= 13;
+      const estrellaEncendida = estado >= 17;
       const colEstrella = estrellaEncendida ? (Math.floor(t * 5) % 2 === 0 ? '#ffd166' : '#fff3b0') : '#64748b';
       rect(arbX - 5, estY, 10, 10, colEstrella);
       rect(arbX - 2, estY - 4, 4, 18, colEstrella);
       rect(arbX - 9, estY + 3, 18, 4, colEstrella);
 
-      if (estado === 12) {
+      if (estado === 16) {
         dibujarFlecha(arbX, estY - 8, t);
         hotspot = { x: arbX - 35, y: estY - 30, w: 70, h: 70 };
       }
@@ -599,7 +648,7 @@
         rect(arbX + 4, sueloY - 10, 14, 10, '#2b9348');
         rect(arbX + 10, sueloY - 10, 2, 10, '#d90429');
 
-        if (estado === 13) {
+        if (estado === 17) {
           const rx = arbX - 12, ry = sueloY - 20;
           rect(rx - 2, ry - 2, 24, 22, '#000');
           rect(rx, ry, 20, 18, '#ffd166');
@@ -607,7 +656,7 @@
           rect(rx, ry + 7, 20, 4, '#d90429');
           dibujarFlecha(rx + 10, ry - 4, t);
           hotspot = { x: rx - 25, y: ry - 30, w: 70, h: 65 };
-        } else if (estado === 14) {
+        } else if (estado === 18) {
           const rx = arbX - 12, ry = sueloY - 13;
           rect(rx, ry, 20, 13, '#e09f3e');
           rect(rx - 7, ry + 4, 8, 5, '#ffd166');
@@ -625,43 +674,37 @@
       ctx.restore();
     }
 
-    // --- ESCENA 15: MINIJUEGO DEL TRINEO DE PAPÁ NOEL (CAZAR 5 REGALOS EN PARACAÍDAS) ---
+    // --- ESCENA 19: MINIJUEGO TRINEO DE SANTA ---
     function escenaTrineoSanta(t) {
       rect(0, 0, W, H, '#070e20');
-      for (let i = 0; i < 45; i++) {
+      for (let i = 0; i < 48; i++) {
         rect((i * 71) % W, (i * 37) % (H * 0.65), 2, 2, '#fff');
       }
 
-      // Luna gigante detrás de Santa
       const lx = Math.floor(W * 0.5 - 24), ly = Math.floor(H * 0.14);
       rect(lx, ly, 48, 48, '#fff3b0');
       rect(lx + 6, ly - 4, 36, 56, '#fff3b0');
 
-      // Trineo de Santa cruzando en bucle
       const sx = W - ((t * 55) % (W + 140));
       const sy = Math.floor(H * 0.22 + Math.sin(t * 4) * 4);
-      // Trineo rojo y dorado
       rect(sx, sy, 28, 10, '#d90429');
       rect(sx - 2, sy + 10, 32, 3, '#ffd166');
-      rect(sx + 8, sy - 6, 8, 6, '#d90429'); // Gorro Santa
+      rect(sx + 8, sy - 6, 8, 6, '#d90429');
       rect(sx + 10, sy - 8, 3, 3, '#fff');
-      // Renos
-      for (let r = 0; r < 3; r++) {
+      for (let r = 0; r < 4; r++) {
         const rx = sx + 38 + r * 20;
         const ry = sy + 2 + Math.sin(t * 8 + r) * 2;
         rect(rx, ry, 12, 7, '#7f4f24');
         rect(rx + 8, ry - 4, 5, 5, '#7f4f24');
-        if (r === 2) rect(rx + 13, ry - 3, 3, 3, '#d90429'); // Rodolfo
+        if (r === 3) rect(rx + 13, ry - 3, 3, 3, '#d90429');
       }
 
-      // Bosque nevado abajo
       const sueloY = Math.floor(H * 0.84);
       rect(0, sueloY, W, H - sueloY, '#f8f9fa');
       for (let px = 20; px < W; px += 48) {
         dibujarPinoDetallado(px, sueloY + 2, 0.85, true, t);
       }
 
-      // Regalo cayendo en paracaídas (hay que tocar 5)
       regaloParacaidas.y += regaloParacaidas.vy;
       regaloParacaidas.x += Math.sin(t * 3.5) * 0.5;
       if (regaloParacaidas.y > sueloY - 14) regaloParacaidas.y = H * 0.28;
@@ -680,7 +723,7 @@
       hotspot = { x: gx - 30, y: gy - 35, w: 60, h: 65 };
     }
 
-    // --- ESCENAS 16 y 17: VUELO SOBRE EL ATLÁNTICO (10 ESTRELLAS + TURBO) ---
+    // --- ESCENAS 20 y 21: VUELO ATLÁNTICO ---
     function escenaVuelo(t) {
       rect(0, 0, W, H, '#050814');
 
@@ -690,11 +733,11 @@
         rect(ax2, ay2 + 6, 6, 10, 'rgba(0, 187, 249, 0.18)');
       }
 
-      const vel = estado === 17 ? 175 : 42 + estrellasRecogidas * 10;
+      const vel = estado === 21 ? 175 : 42 + estrellasRecogidas * 9;
       for (let i = 0; i < 55; i++) {
         const sx = W - ((t * vel + i * 53) % W);
         const sy = (i * 37) % (H * 0.72);
-        rect(sx, sy, estado === 17 ? 6 : 2, 2, i % 3 === 0 ? '#ffd166' : '#fff');
+        rect(sx, sy, estado === 21 ? 6 : 2, 2, i % 3 === 0 ? '#ffd166' : '#fff');
       }
 
       const lx = Math.floor(W * 0.78), ly = Math.floor(H * 0.18);
@@ -715,15 +758,15 @@
         rect(x, marY + ola, 14, 3, '#0077b6');
       }
 
-      if (estado === 17) avionX += 4.2;
+      if (estado === 21) avionX += 4.2;
       const ax = Math.floor(W * 0.25 + avionX);
-      const targetAy = estado === 16 && estrellaObjetivo.activa ? estrellaObjetivo.y : H * 0.44;
+      const targetAy = estado === 20 && estrellaObjetivo.activa ? estrellaObjetivo.y : H * 0.44;
       avionYOffset += (targetAy - avionYOffset) * 0.06;
       const ay = Math.floor(avionYOffset + Math.sin(t * 4) * 3);
 
-      dibujarAvionDetallado(ax, ay, t, estado === 17 || estrellasRecogidas >= 10);
+      dibujarAvionDetallado(ax, ay, t, estado === 21 || estrellasRecogidas >= 12);
 
-      if (estado === 16 && estrellaObjetivo.activa) {
+      if (estado === 20 && estrellaObjetivo.activa) {
         const ex = estrellaObjetivo.x;
         const ey = Math.floor(estrellaObjetivo.y + Math.sin(t * 5) * 4);
         const pulso = Math.floor(t * 6) % 2 === 0 ? '#ffd166' : '#fff3b0';
@@ -734,8 +777,8 @@
 
         dibujarFlecha(ex, ey - 10, t);
         hotspot = { x: ex - 32, y: ey - 32, w: 64, h: 64 };
-      } else if (estado === 17 && ax > W + 45) {
-        estado = 18;
+      } else if (estado === 21 && ax > W + 45) {
+        estado = 22;
       }
     }
 
@@ -759,7 +802,7 @@
       if (Math.floor(t * 6) % 2 === 0) rect(ax + 6, ay + 17, 3, 3, '#d90429');
     }
 
-    // --- ESCENAS 18 a 22: PLAZA NAVIDEÑA DE NUEVA YORK (ROCKEFELLER CENTER) ---
+    // --- ESCENAS 22 a 27: PLAZA NAVIDEÑA DE NUEVA YORK ---
     function escenaNuevaYork(t) {
       rect(0, 0, W, H, '#081021');
       for (let i = 0; i < 48; i++) {
@@ -776,14 +819,14 @@
 
       const edificios = [
         { dx: -145, w: 34, h: 105, c: '#1e293b' },
-        { dx: -105, w: 40, h: 140, c: '#0f172a' },
+        { dx: -105, w: 40, h: 140, c: '#0f172a', nyc: true },
         { dx: -60,  w: 32, h: 95,  c: '#1e293b' },
         { dx: 35,   w: 38, h: 125, c: '#0f172a' },
         { dx: 78,   w: 44, h: 155, c: '#1e293b', empire: true },
         { dx: 126,  w: 34, h: 98,  c: '#0f172a' }
       ];
 
-      const lucesCiudad = estado >= 19;
+      const lucesCiudad = estado >= 23;
       edificios.forEach(ed => {
         const ex = cx + ed.dx;
         rect(ex, sueloY - ed.h, ed.w, ed.h, ed.c);
@@ -792,6 +835,12 @@
           rect(ex + 15, sueloY - ed.h - 32, 14, 12, '#475569');
           rect(ex + 21, sueloY - ed.h - 50, 2, 18, '#ffd166');
           if (Math.floor(t * 4) % 2 === 0) rect(ex + 20, sueloY - ed.h - 53, 4, 4, '#d90429');
+        }
+        if (ed.nyc) {
+          rect(ex + 6, sueloY - 58, 28, 14, estado >= 24 ? '#d90429' : '#334155');
+          if (estado >= 24) {
+            rect(ex + 8, sueloY - 56, 24, 10, '#ffd166');
+          }
         }
         if (lucesCiudad) {
           for (let wy = sueloY - ed.h + 8; wy < sueloY - 12; wy += 10) {
@@ -802,20 +851,24 @@
         }
       });
 
-      // Estatua de la Libertad
       const libX = Math.max(10, cx - 170);
       rect(libX, sueloY - 22, 16, 22, '#475569');
       rect(libX + 4, sueloY - 46, 8, 24, '#52b788');
       rect(libX + 12, sueloY - 56, 3, 12, '#52b788');
-      rect(libX + 11, sueloY - 60, 5, 5, estado >= 20 ? '#ffd166' : '#475569');
+      rect(libX + 11, sueloY - 60, 5, 5, estado >= 25 ? '#ffd166' : '#475569');
 
-      // Plaza y pista de hielo
       rect(0, sueloY, W, H - sueloY, '#e2e8f0');
-      rect(0, sueloY, W, 3, '#94a3b8');
-      rect(cx - 120, sueloY + 6, 240, 26, '#bae6fd');
-      rect(cx - 122, sueloY + 4, 244, 3, '#ffd166');
+      rect(0, sueloY + 26, W, 14, '#1e293b');
+      const taxiX = ((t * 48) % (W + 60)) - 30;
+      rect(taxiX, sueloY + 24, 22, 7, '#ffd166');
+      rect(taxiX + 4, sueloY + 20, 12, 4, '#ffd166');
+      rect(taxiX + 8, sueloY + 18, 4, 2, '#fff');
+      rect(taxiX + 3, sueloY + 31, 4, 3, '#000');
+      rect(taxiX + 15, sueloY + 31, 4, 3, '#000');
 
-      // Gran árbol de Rockefeller Center
+      rect(cx - 120, sueloY + 4, 240, 20, '#bae6fd');
+      rect(cx - 122, sueloY + 2, 244, 3, '#ffd166');
+
       const treeX = cx - 42;
       rect(treeX - 8, sueloY - 16, 16, 16, '#3d1e10');
       const capasNY = [
@@ -831,7 +884,7 @@
       });
 
       const starY = sueloY - 114;
-      const arbolNYEncendido = estado >= 21;
+      const arbolNYEncendido = estado >= 26;
       const colStar = arbolNYEncendido ? (Math.floor(t * 6) % 2 === 0 ? '#ffd166' : '#ffffff') : '#64748b';
       rect(treeX - 6, starY, 12, 12, colStar);
       rect(treeX - 2, starY - 6, 4, 24, colStar);
@@ -851,18 +904,20 @@
         });
       }
 
-      if (estado === 18) {
+      if (estado === 22) {
         dibujarFlecha(cx + 98, sueloY - 160, t);
         hotspot = { x: cx + 65, y: sueloY - 170, w: 65, h: 160 };
-      } else if (estado === 19) {
+      } else if (estado === 23) {
+        dibujarFlecha(cx - 85, sueloY - 64, t);
+        hotspot = { x: cx - 110, y: sueloY - 80, w: 50, h: 45 };
+      } else if (estado === 24) {
         dibujarFlecha(libX + 13, sueloY - 64, t);
         hotspot = { x: libX - 15, y: sueloY - 75, w: 50, h: 75 };
-      } else if (estado === 20) {
+      } else if (estado === 25) {
         dibujarFlecha(treeX, starY - 10, t);
         hotspot = { x: treeX - 35, y: starY - 30, w: 70, h: 70 };
       }
 
-      // Cofre / regalo monumental en pedestal nevado
       const pedX = cx + 38, pedY = sueloY - 12;
       rect(pedX - 26, pedY, 52, 12, '#334155');
       rect(pedX - 28, pedY - 3, 56, 3, '#ffd166');
@@ -872,11 +927,11 @@
       const boxY = pedY - 3 - boxH;
 
       const seg = segMusica();
-      const listo = seg >= 85; // Minuto 1:25 exacto
+      const listo = seg >= 85;
 
-      if (estado === 22 && tapaAbierta < 14) tapaAbierta += 1;
+      if (estado === 27 && tapaAbierta < 14) tapaAbierta += 1;
 
-      rect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, listo && estado === 21 ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000');
+      rect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, listo && estado === 26 ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000');
       rect(boxX, boxY, boxW, boxH, '#9b2226');
       rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4, '#d90429');
       rect(pedX - 4, boxY, 8, boxH, '#ffd166');
@@ -890,7 +945,7 @@
       rect(pedX + 2, lidY - 5, 8, 5, '#ffd166');
       rect(pedX - 2, lidY - 4, 4, 4, '#fff3b0');
 
-      if (estado === 21) {
+      if (estado === 26) {
         if (listo) {
           dibujarFlecha(pedX, lidY - 12, t);
           hotspot = { x: boxX - 25, y: lidY - 35, w: boxW + 50, h: boxH + 60 };
@@ -908,19 +963,19 @@
       const t = now / 1000;
       ctx.clearRect(0, 0, W, H);
 
-      if (estado <= 6) {
+      if (estado <= 8) {
         escenaExterior(t);
-      } else if (estado >= 7 && estado <= 14) {
+      } else if (estado >= 9 && estado <= 18) {
         escenaSalon(t);
-      } else if (estado === 15) {
+      } else if (estado === 19) {
         escenaTrineoSanta(t);
-      } else if (estado === 16 || estado === 17) {
+      } else if (estado === 20 || estado === 21) {
         escenaVuelo(t);
-      } else if (estado >= 18) {
+      } else if (estado >= 22) {
         escenaNuevaYork(t);
       }
 
-      if (estado <= 6 || estado === 15 || estado >= 18) {
+      if (estado <= 8 || estado === 19 || estado >= 22) {
         for (let p of nieve) {
           p.y += p.vy; p.x += p.vx;
           if (p.y > H) { p.y = 0; p.x = Math.random() * W; }
@@ -974,30 +1029,30 @@
 
       lanzarChispas(px, py, '#ffd166', 22);
 
-      if (estado === 4) {
-        estado = 5;
+      if (estado === 4 || estado === 12) {
+        lanzarCorazones(px, py);
+        estado++;
+      } else if (estado === 6) {
+        estado = 7;
         coposCazados = 0;
         nuevoCopoDorado();
-      } else if (estado === 5) {
+      } else if (estado === 7) {
         coposCazados++;
-        if (coposCazados >= 3) {
-          estado = 6;
+        if (coposCazados >= 4) {
+          estado = 8;
         } else {
           nuevoCopoDorado();
         }
-      } else if (estado === 9) {
-        lanzarCorazones(px, py);
-        estado = 10;
-      } else if (estado < 14) {
+      } else if (estado < 18) {
         estado++;
-      } else if (estado === 14) {
-        estado = 15;
+      } else if (estado === 18) {
+        estado = 19;
         regalosSantaCazados = 0;
         nuevoRegaloSanta();
-      } else if (estado === 15) {
+      } else if (estado === 19) {
         regalosSantaCazados++;
-        if (regalosSantaCazados >= 5) {
-          estado = 16;
+        if (regalosSantaCazados >= 6) {
+          estado = 20;
           avionX = 0;
           avionYOffset = H * 0.44;
           estrellasRecogidas = 0;
@@ -1005,18 +1060,18 @@
         } else {
           nuevoRegaloSanta();
         }
-      } else if (estado === 16) {
+      } else if (estado === 20) {
         estrellasRecogidas++;
-        if (estrellasRecogidas >= 10) {
+        if (estrellasRecogidas >= 12) {
           estrellaObjetivo.activa = false;
-          estado = 17;
+          estado = 21;
         } else {
           generarNuevaEstrellaVuelo();
         }
-      } else if (estado >= 18 && estado < 21) {
+      } else if (estado >= 22 && estado < 26) {
         estado++;
-      } else if (estado === 21 && segMusica() >= 85) {
-        estado = 22;
+      } else if (estado === 26 && segMusica() >= 85) {
+        estado = 27;
         hotspot = { x: 0, y: 0, w: 0, h: 0 };
         setTimeout(() => {
           document.getElementById('tarjeta-final').classList.add('visible');
