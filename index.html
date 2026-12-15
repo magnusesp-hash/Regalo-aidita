@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🎄 Aidita's Christmas Quest 🗽</title>
+  <title>🎄 Aidita's Christmas Adventure 🗽</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -12,7 +12,7 @@
       height: 100vh;
       width: 100vw;
       overflow: hidden;
-      background: #090d16;
+      background: #070b14;
       font-family: 'Press Start 2P', monospace, sans-serif;
       display: flex;
       justify-content: center;
@@ -38,7 +38,7 @@
       background: #fff8e7;
       color: #111827;
       border: 4px solid #000;
-      box-shadow: inset -6px -6px 0 #e6ccb2, 0 0 0 4px #ffd166, 0 0 0 8px #000, 0 14px 0 rgba(0,0,0,0.75);
+      box-shadow: inset -6px -6px 0 #e6ccb2, 0 0 0 4px #ffd166, 0 0 0 8px #000, 0 14px 0 rgba(0,0,0,0.8);
       padding: 24px 18px;
       width: 88%;
       max-width: 380px;
@@ -75,7 +75,7 @@
     #reproductor-oculto {
       position: fixed;
       bottom: 0; right: 0;
-      width: 200px; height: 200px;
+      width: 240px; height: 180px;
       opacity: 0.01;
       pointer-events: none;
       z-index: -1;
@@ -100,7 +100,7 @@
   <div id="reproductor-oculto"><div id="player"></div></div>
 
   <script>
-    /* --- 1. YOUTUBE API --- */
+    /* --- 1. PRECARGA INSTANTÁNEA DE YOUTUBE --- */
     var tag = document.createElement('script');
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
@@ -108,18 +108,38 @@
     var player, ytListo = false;
     function onYouTubeIframeAPIReady() {
       player = new YT.Player('player', {
-        height: '200',
-        width: '200',
+        height: '180',
+        width: '240',
         videoId: 'daAG5JfNNFQ',
-        playerVars: { autoplay: 0, controls: 0, playsinline: 1, rel: 0, start: 0 },
-        events: { onReady: function() { ytListo = true; } }
+        playerVars: {
+          autoplay: 1,
+          mute: 1,
+          controls: 0,
+          playsinline: 1,
+          rel: 0,
+          start: 0
+        },
+        events: {
+          onReady: function(e) {
+            ytListo = true;
+            // Precarga el búfer en silencio para que suene al instante al tocar
+            e.target.mute();
+            e.target.playVideo();
+            setTimeout(function() {
+              if (!musicaIniciada && player && player.pauseVideo) {
+                player.pauseVideo();
+                player.seekTo(0, true);
+              }
+            }, 800);
+          }
+        }
       });
     }
 
-    /* --- 2. MOTOR PIXEL ART INTERACTIVO --- */
+    /* --- 2. MOTOR PIXEL ART ALTA DEFINICIÓN (PIX = 2) --- */
     const canvas = document.getElementById('juego');
     const ctx = canvas.getContext('2d');
-    const PIX = 4;
+    const PIX = 2; // Píxel fino para mayor nivel de detalle
     let W, H;
 
     function ajustar() {
@@ -129,25 +149,40 @@
     window.addEventListener('resize', ajustar);
     ajustar();
 
-    // Nieve y confeti
-    const nieve = Array.from({ length: 65 }, () => ({
-      x: Math.random() * 400,
-      y: Math.random() * 400,
-      vy: 0.3 + Math.random() * 0.4,
-      vx: (Math.random() - 0.5) * 0.25,
-      s: Math.random() > 0.6 ? 2 : 1
+    // Partículas de nieve, chispas y confeti
+    const nieve = Array.from({ length: 110 }, () => ({
+      x: Math.random() * 800,
+      y: Math.random() * 800,
+      vy: 0.4 + Math.random() * 0.7,
+      vx: (Math.random() - 0.5) * 0.4,
+      s: Math.random() > 0.65 ? 3 : 2
     }));
 
+    const chispas = [];
     const confeti = [];
+
+    function lanzarChispas(cx, cy, color, cant) {
+      for (let i = 0; i < cant; i++) {
+        chispas.push({
+          x: cx, y: cy,
+          vx: (Math.random() - 0.5) * 4,
+          vy: -1 - Math.random() * 3,
+          vida: 35 + Math.random() * 20,
+          c: color
+        });
+      }
+    }
+
     function explosionConfeti() {
-      const cols = ['#ffd166', '#d90429', '#38b000', '#00bbf9', '#ffffff'];
-      for (let i = 0; i < 130; i++) {
+      const cols = ['#ffd166', '#d90429', '#38b000', '#00bbf9', '#ffffff', '#ff9f1c'];
+      for (let i = 0; i < 200; i++) {
         confeti.push({
-          x: W / 2, y: H * 0.45,
-          vx: (Math.random() - 0.5) * 4.5,
-          vy: -1.8 - Math.random() * 2.8,
-          g: 0.07,
-          c: cols[Math.floor(Math.random() * cols.length)]
+          x: W / 2, y: H * 0.42,
+          vx: (Math.random() - 0.5) * 7,
+          vy: -2.5 - Math.random() * 4.5,
+          g: 0.1,
+          c: cols[Math.floor(Math.random() * cols.length)],
+          s: Math.random() > 0.5 ? 4 : 3
         });
       }
     }
@@ -157,342 +192,529 @@
       ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
     }
 
-    // Flecha amarilla estilo videojuego retro encima del objeto interactivo
+    // Flecha amarilla retro animada con contorno negro
     function dibujarFlecha(x, y, t) {
-      const salto = Math.floor(Math.sin(t * 7) * 2.5);
-      const fy = y - 12 + salto;
-      rect(x - 1, fy - 5, 3, 5, '#ffd166');
-      rect(x - 4, fy, 9, 2, '#ffd166');
-      rect(x - 2, fy + 2, 5, 2, '#ffd166');
-      rect(x, fy + 4, 1, 2, '#ffd166');
-      // Borde negro sutil para contraste
-      rect(x, fy - 6, 1, 1, '#000');
+      const salto = Math.floor(Math.sin(t * 7) * 4);
+      const fy = y - 20 + salto;
+      // Borde negro
+      rect(x - 3, fy - 11, 7, 11, '#000');
+      rect(x - 8, fy - 1, 17, 4, '#000');
+      rect(x - 5, fy + 3, 11, 4, '#000');
+      rect(x - 2, fy + 7, 5, 4, '#000');
+      // Relleno dorado brillante
+      rect(x - 2, fy - 10, 5, 10, '#ffd166');
+      rect(x - 7, fy, 15, 2, '#ffd166');
+      rect(x - 4, fy + 2, 9, 2, '#ffd166');
+      rect(x - 2, fy + 4, 5, 2, '#ffd166');
+      rect(x - 1, fy + 6, 3, 2, '#ffd166');
     }
 
-    /* ESTADOS DEL JUEGO:
-       0: Sobre inicial en la nieve (Tocar para empezar música y entrar al salón)
-       1: Salón navideño (Tocar el regalo dorado bajo el árbol)
-       2: Zoom al árbol con regalo abierto y billete dorado (Tocar el billete)
-       3: Avión cruzando el océano (Tocar el avión para acelerar)
-       4: Avión acelerando hacia Nueva York (transición automática de 3s)
-       5: Skyline de Nueva York con sobre brillante (Se abre al tocarlo a partir del 1:25)
-       6: Final con tarjeta y confeti
+    /* ESTADOS DE LA AVENTURA (7 PASOS INTERACTIVOS):
+       0: Exterior cabaña nevada de noche (Tocar la puerta iluminada para entrar)
+       1: Salón navideño oscuro (Tocar la chimenea para encender el fuego)
+       2: Fuego encendido (Tocar la estrella del árbol para encender las luces y regalos)
+       3: Árbol iluminado con regalos (Tocar el regalo dorado bajo el árbol)
+       4: Zoom al árbol + regalo abierto + billetes flotando (Tocar los billetes)
+       5: Avión cruzando el océano (Tocar el avión para activar turbo)
+       6: Avión con turbo volando hacia el horizonte (transición 3.5s)
+       7: Skyline de Nueva York + paracaídas con sobre (Se abre al tocarlo en el 1:25)
+       8: Final con tarjeta y confeti
     */
     let estado = 0;
+    let musicaIniciada = false;
     let tiempoInicioMusica = 0;
     let zoomActual = 1;
-    let transicionTimer = 0;
     let avionX = 0;
-    let hotspot = { x: 0, y: 0, w: 0, h: 0 }; // Zona táctil del objeto activo
+    let paracaidasY = -30;
+    let hotspot = { x: 0, y: 0, w: 0, h: 0 };
 
     function segMusica() {
       if (!tiempoInicioMusica) return 0;
       let s = (performance.now() - tiempoInicioMusica) / 1000;
       if (ytListo && player && typeof player.getCurrentTime === 'function') {
         const yt = player.getCurrentTime();
-        if (yt > 0.5) s = yt;
+        if (yt > 0.3) s = yt;
       }
       return s;
     }
 
-    // --- DIBUJO ESCENA 0: SOBRE INICIAL ---
-    function escena0(t) {
-      rect(0, 0, W, H, '#0b132b');
-      // Estrellas
-      for (let i = 0; i < 25; i++) {
-        rect((i * 47) % W, (i * 31) % (H - 30), 1, 1, (Math.floor(t * 2) + i) % 2 === 0 ? '#fff' : '#64748b');
-      }
-      // Suelo nevado y arbolitos
-      rect(0, H - 18, W, 18, '#f8f9fa');
-      rect(0, H - 20, W, 2, '#cbd5e1');
-
-      const sx = Math.floor(W / 2 - 28);
-      const sy = Math.floor(H / 2 - 18 + Math.sin(t * 3) * 2);
-
-      // Sobre pixelado
-      rect(sx - 2, sy - 2, 60, 40, '#000');
-      rect(sx, sy, 56, 36, '#d90429');
-      rect(sx + 25, sy, 6, 36, '#ffd166'); // Cinta
-      rect(sx, sy + 15, 56, 6, '#ffd166');
-      rect(sx + 23, sy + 13, 10, 10, '#2b9348'); // Sello verde
-      rect(sx + 27, sy + 17, 2, 2, '#ffd166');
-
-      dibujarFlecha(sx + 28, sy - 4, t);
-      hotspot = { x: sx - 15, y: sy - 20, w: 90, h: 75 };
+    function dibujarPinoDetallado(px, py, escala) {
+      const s = escala;
+      rect(px - 4 * s, py - 12 * s, 8 * s, 12 * s, '#3d1e10');
+      const capas = [
+        { w: 44, h: 16, dy: 24, c1: '#1b4332', c2: '#2d6a4f' },
+        { w: 34, h: 15, dy: 36, c1: '#1b4332', c2: '#2d6a4f' },
+        { w: 24, h: 14, dy: 47, c1: '#2d6a4f', c2: '#40916c' },
+        { w: 14, h: 12, dy: 57, c1: '#2d6a4f', c2: '#52b788' }
+      ];
+      capas.forEach(c => {
+        rect(px - (c.w * s) / 2, py - c.dy * s, c.w * s, c.h * s, c.c1);
+        rect(px - (c.w * s) / 2 + 2 * s, py - c.dy * s, (c.w - 4) * s, 4 * s, c.c2);
+        // Nieve en las ramas
+        rect(px - (c.w * s) / 2, py - (c.dy - c.h + 2) * s, 6 * s, 2 * s, '#f8f9fa');
+        rect(px + (c.w * s) / 2 - 6 * s, py - (c.dy - c.h + 2) * s, 6 * s, 2 * s, '#f8f9fa');
+      });
     }
 
-    // --- DIBUJO ESCENAS 1 y 2: HOGAR NAVIDEÑO ---
+    // --- ESCENA 0: EXTERIOR CABAÑA NAVIDEÑA NEVADA ---
+    function escenaExterior(t) {
+      // Cielo nocturno degradado
+      rect(0, 0, W, H, '#091124');
+      rect(0, H * 0.4, W, H * 0.6, '#101d3b');
+
+      // Estrellas
+      for (let i = 0; i < 45; i++) {
+        const sx = (i * 73) % W;
+        const sy = (i * 41) % (H * 0.55);
+        rect(sx, sy, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2, (Math.floor(t * 2.5) + i) % 2 === 0 ? '#fff' : '#64748b');
+      }
+
+      // Luna llena con cráteres
+      const lx = Math.floor(W * 0.18), ly = Math.floor(H * 0.18);
+      rect(lx, ly, 28, 28, '#fff3b0');
+      rect(lx + 4, ly - 2, 20, 32, '#fff3b0');
+      rect(lx - 2, ly + 4, 32, 20, '#fff3b0');
+      rect(lx + 6, ly + 8, 5, 5, '#f4d35e');
+      rect(lx + 18, ly + 16, 4, 4, '#f4d35e');
+
+      // Montañas lejanas nevadas
+      const sueloY = Math.floor(H * 0.78);
+      for (let mx = -20; mx < W; mx += 110) {
+        rect(mx, sueloY - 65, 120, 65, '#1e293b');
+        rect(mx + 20, sueloY - 95, 80, 30, '#334155');
+        rect(mx + 35, sueloY - 110, 50, 15, '#e2e8f0');
+      }
+
+      // Suelo nevado con sombras
+      rect(0, sueloY, W, H - sueloY, '#f8f9fa');
+      rect(0, sueloY, W, 4, '#cbd5e1');
+
+      const cx = Math.floor(W / 2);
+
+      // Pinos nevados alrededor de la cabaña
+      dibujarPinoDetallado(cx - 105, sueloY + 4, 1.3);
+      dibujarPinoDetallado(cx + 108, sueloY + 4, 1.4);
+      dibujarPinoDetallado(cx - 145, sueloY + 10, 1.1);
+
+      // CABAÑA DE MADERA DETALLADA
+      const cabW = 136, cabH = 82;
+      const cabX = cx - cabW / 2, cabY = sueloY - cabH;
+
+      // Chimenea de piedra exterior y humo
+      rect(cabX + 20, cabY - 42, 22, 42, '#475569');
+      rect(cabX + 18, cabY - 45, 26, 5, '#64748b');
+      for (let h = 0; h < 5; h++) {
+        const hx = cabX + 26 + Math.sin(t * 2 + h) * 6 + h * 3;
+        const hy = cabY - 54 - ((t * 16 + h * 14) % 55);
+        rect(hx, hy, 8 - h, 8 - h, 'rgba(226, 232, 240, 0.55)');
+      }
+
+      // Troncos de la cabaña
+      rect(cabX, cabY, cabW, cabH, '#5c2c16');
+      for (let ty = cabY; ty < sueloY; ty += 8) {
+        rect(cabX, ty, cabW, 2, '#3d1e10');
+        rect(cabX + 4, ty + 2, cabW - 8, 2, '#7f4f24');
+      }
+
+      // Tejado nevado triangular
+      for (let i = 0; i < 24; i++) {
+        const rw = cabW + 28 - i * 6;
+        const ry = cabY - i * 2;
+        if (rw > 0) {
+          rect(cx - rw / 2, ry, rw, 3, '#3d1e10');
+          rect(cx - rw / 2 - 2, ry - 2, rw + 4, 3, '#f8f9fa');
+        }
+      }
+
+      // Luces navideñas colgando del alero
+      const colsLuz = ['#d90429', '#ffd166', '#38b000', '#00bbf9'];
+      for (let lx2 = cabX - 6; lx2 <= cabX + cabW + 4; lx2 += 10) {
+        const c = colsLuz[(Math.floor(lx2 / 10) + Math.floor(t * 3)) % colsLuz.length];
+        rect(lx2, cabY + 2, 3, 4, c);
+      }
+
+      // Ventanas cálidas iluminadas con corona navideña
+      [cabX + 16, cabX + cabW - 44].forEach(wx => {
+        rect(wx - 2, cabY + 24, 32, 32, '#3d1e10');
+        rect(wx, cabY + 26, 28, 28, '#fcbf49');
+        rect(wx + 2, cabY + 28, 24, 24, '#fff3b0');
+        rect(wx + 13, cabY + 26, 2, 28, '#5c2c16');
+        rect(wx, cabY + 39, 28, 2, '#5c2c16');
+      });
+
+      // PUERTA DE LA CABAÑA (Interactiva)
+      const px = cx - 16, py = sueloY - 46;
+      rect(px - 3, py - 3, 38, 49, '#3d1e10');
+      rect(px, py, 32, 46, '#9b2226');
+      rect(px + 4, py + 4, 24, 16, '#ae2012');
+      rect(px + 4, py + 24, 24, 18, '#ae2012');
+      // Corona navideña en la puerta
+      rect(px + 10, py + 7, 12, 12, '#2b9348');
+      rect(px + 13, py + 10, 6, 6, '#9b2226');
+      rect(px + 15, py + 6, 3, 3, '#ffd166');
+      // Pomo dorado
+      rect(px + 25, py + 24, 3, 3, '#ffd166');
+      // Farolillo junto a la puerta
+      rect(px - 10, py + 12, 6, 8, '#ffd166');
+
+      dibujarFlecha(cx, py - 4, t);
+      hotspot = { x: px - 25, y: py - 25, w: 82, h: 80 };
+    }
+
+    // --- ESCENAS 1, 2, 3, 4: SALÓN NAVIDEÑO DETALLADO ---
     function escenaSalon(t) {
-      const targetZoom = estado === 2 ? 1.45 : 1.0;
+      const targetZoom = estado === 4 ? 1.55 : 1.0;
       zoomActual += (targetZoom - zoomActual) * 0.08;
 
       const cx = Math.floor(W / 2);
-      const sueloY = H - 26;
-      const arbX = cx + 38;
+      const sueloY = Math.floor(H * 0.78);
+      const arbX = cx + 62;
 
       ctx.save();
-      ctx.translate(arbX, sueloY - 25);
+      ctx.translate(arbX, sueloY - 35);
       ctx.scale(zoomActual, zoomActual);
-      ctx.translate(-arbX, -(sueloY - 25));
+      ctx.translate(-arbX, -(sueloY - 35));
 
-      // Pared y suelo de madera
-      rect(0, 0, W, H, '#3d1e10');
-      for (let y = 0; y < H; y += 10) rect(0, y, W, 1, '#2b140a');
-      rect(0, sueloY, W, 26, '#5c2c16');
-      rect(0, sueloY - 1, W, 2, '#1f0e07');
+      // Papel pintado cálido y zócalo de madera
+      rect(0, 0, W, H, '#4a1c17');
+      for (let x = 0; x < W; x += 14) rect(x, 0, 2, sueloY, '#3a1410');
+      rect(0, sueloY - 12, W, 12, '#5c2c16');
+      // Suelo de tarima y alfombra navideña
+      rect(0, sueloY, W, H - sueloY, '#6f371b');
+      for (let y = sueloY; y < H; y += 10) rect(0, y, W, 2, '#4a2511');
+      rect(cx - 110, sueloY + 6, 220, 36, '#9b2226');
+      rect(cx - 106, sueloY + 8, 212, 32, '#1b4332');
+      rect(cx - 102, sueloY + 10, 204, 28, '#ae2012');
 
-      // Ventana nevando
-      const winX = Math.max(8, cx - 80);
-      const winY = sueloY - 68;
-      rect(winX - 2, winY - 2, 32, 40, '#f8f9fa');
-      rect(winX, winY, 28, 36, '#0b132b');
-      rect(winX + 6, winY + ((t * 9) % 32), 2, 2, '#fff');
-      rect(winX + 19, winY + ((t * 13 + 10) % 32), 2, 2, '#fff');
-      rect(winX + 13, winY, 2, 36, '#5c2c16');
-      rect(winX, winY + 17, 28, 2, '#5c2c16');
+      // Ventana grande con paisaje nevado
+      const winX = cx - 135, winY = sueloY - 118;
+      rect(winX - 4, winY - 4, 56, 68, '#5c2c16');
+      rect(winX, winY, 48, 60, '#091124');
+      rect(winX, winY + 46, 48, 14, '#f8f9fa');
+      rect(winX + 10, winY + ((t * 14) % 52), 2, 2, '#fff');
+      rect(winX + 34, winY + ((t * 18 + 20) % 52), 2, 2, '#fff');
+      rect(winX + 23, winY, 2, 60, '#5c2c16');
+      rect(winX, winY + 29, 48, 2, '#5c2c16');
 
-      // Chimenea con fuego y calcetines
-      const chimX = cx - 40;
-      const chimY = sueloY - 54;
-      rect(chimX, chimY, 50, 54, '#9b2226');
-      rect(chimX + 5, chimY + 10, 8, 4, '#ae2012');
-      rect(chimX + 34, chimY + 18, 8, 4, '#ae2012');
-      rect(chimX - 3, chimY - 4, 56, 5, '#7f4f24');
-      // Calcetines
-      rect(chimX + 7, chimY + 1, 6, 9, '#d90429');
-      rect(chimX + 7, chimY + 1, 6, 2, '#fff');
-      rect(chimX + 36, chimY + 1, 6, 9, '#2b9348');
-      rect(chimX + 36, chimY + 1, 6, 2, '#fff');
-      // Fuego
-      rect(chimX + 11, chimY + 25, 28, 29, '#111');
-      const llama = Math.sin(t * 15) * 2;
-      rect(chimX + 15, chimY + 40 - llama, 20, 14 + llama, '#f77f00');
-      rect(chimX + 19, chimY + 44 - llama * 0.5, 12, 10 + llama * 0.5, '#fcbf49');
-      rect(chimX + 22, chimY + 48, 6, 6, '#fff3b0');
+      // Cuadro navideño colgado encima de la chimenea
+      const chimX = cx - 64, chimY = sueloY - 86;
+      rect(chimX + 18, chimY - 46, 44, 30, '#ffd166');
+      rect(chimX + 21, chimY - 43, 38, 24, '#1d3557');
+      rect(chimX + 21, chimY - 25, 38, 6, '#f8f9fa');
 
-      // Árbol de Navidad
-      rect(arbX - 4, sueloY - 12, 8, 12, '#4a2511');
-      for (let i = 0; i < 4; i++) {
-        const aw = 52 - i * 10;
-        rect(arbX - aw / 2, sueloY - 25 - i * 13, aw, 17, i % 2 === 0 ? '#1b4332' : '#2d6a4f');
+      // CHIMENEA DETALLADA DE LADRILLOS
+      rect(chimX, chimY, 80, 86, '#7f1d1d');
+      // Ladrillos individuales
+      for (let by = chimY + 4; by < sueloY; by += 10) {
+        for (let bx = chimX + 4; bx < chimX + 72; bx += 16) {
+          rect(bx + ((by / 10) % 2) * 6, by, 12, 6, '#991b1b');
+        }
       }
-      // Estrella
-      const brillo = Math.floor(t * 4) % 2 === 0 ? '#ffd166' : '#fff3b0';
-      rect(arbX - 3, sueloY - 78, 6, 6, brillo);
-      rect(arbX - 1, sueloY - 80, 2, 10, brillo);
-      rect(arbX - 5, sueloY - 76, 10, 2, brillo);
+      // Repisa superior y guirnalda verde con bolas rojas
+      rect(chimX - 6, chimY - 6, 92, 8, '#5c2c16');
+      rect(chimX - 4, chimY + 2, 88, 6, '#1b4332');
+      for (let gx = chimX + 4; gx < chimX + 76; gx += 14) {
+        rect(gx, chimY + 4, 4, 4, '#d90429');
+      }
+      // Calcetines colgados
+      rect(chimX + 10, chimY + 8, 9, 14, '#d90429');
+      rect(chimX + 10, chimY + 8, 9, 3, '#fff');
+      rect(chimX + 60, chimY + 8, 9, 14, '#2b9348');
+      rect(chimX + 60, chimY + 8, 9, 3, '#fff');
 
-      // Luces del árbol
-      const luces = [
-        { dx: -11, dy: -20, c: '#d90429' },
-        { dx: 9, dy: -24, c: '#ffd166' },
-        { dx: -6, dy: -38, c: '#00bbf9' },
-        { dx: 7, dy: -44, c: '#d90429' },
-        { dx: 0, dy: -58, c: '#ffd166' }
-      ];
-      luces.forEach((l, i) => {
-        rect(arbX + l.dx, sueloY + l.dy, 3, 3, (Math.floor(t * 3) + i) % 2 === 0 ? l.c : '#081c15');
-      });
-
-      // Otros regalos decorativos
-      rect(arbX - 22, sueloY - 9, 12, 9, '#d90429');
-      rect(arbX - 17, sueloY - 9, 2, 9, '#fff');
-      rect(arbX + 11, sueloY - 11, 14, 11, '#0077b6');
-      rect(arbX + 17, sueloY - 11, 2, 11, '#ffd166');
+      // Interior chimenea y troncos
+      rect(chimX + 18, chimY + 38, 44, 48, '#111827');
+      rect(chimX + 24, chimY + 76, 32, 8, '#4a2511'); // Troncos
 
       if (estado === 1) {
-        // Regalo dorado cerrado bajo el árbol
-        const rx = arbX - 6;
-        const ry = sueloY - 13;
-        rect(rx - 1, ry - 1, 16, 14, '#000');
-        rect(rx, ry, 14, 12, '#ffd166');
-        rect(rx + 6, ry, 2, 12, '#d90429');
-        rect(rx, ry + 5, 14, 2, '#d90429');
-        dibujarFlecha(rx + 7, ry - 3, t);
-        hotspot = { x: rx - 25, y: ry - 30, w: 65, h: 55 };
-      } else if (estado === 2) {
-        // Caja abierta + Billete brillante flotando
-        const rx = arbX - 6;
-        const ry = sueloY - 9;
-        rect(rx, ry, 14, 9, '#e09f3e'); // Base caja
-        rect(rx - 4, ry + 2, 6, 4, '#ffd166'); // Tapa caída
+        // Chimenea apagada: flecha sobre la leña para encenderla
+        dibujarFlecha(chimX + 40, chimY + 56, t);
+        hotspot = { x: chimX, y: chimY + 25, w: 80, h: 65 };
+      } else {
+        // Fuego encendido animado + resplandor cálido
+        const llama = Math.sin(t * 16) * 4;
+        rect(chimX + 24, chimY + 52 - llama, 32, 26 + llama, '#f77f00');
+        rect(chimX + 29, chimY + 58 - llama * 0.6, 22, 20 + llama * 0.6, '#fcbf49');
+        rect(chimX + 34, chimY + 66, 12, 12, '#fff3b0');
+      }
 
-        const bx = rx + 1;
-        const by = ry - 12 + Math.sin(t * 5) * 1.5;
-        rect(bx - 1, by - 1, 14, 9, '#000');
-        rect(bx, by, 12, 7, '#fff8e7');
-        rect(bx + 2, by + 2, 4, 3, '#d90429');
-        rect(bx + 8, by + 2, 2, 3, '#2b9348');
-        dibujarFlecha(bx + 6, by - 3, t);
-        hotspot = { x: bx - 30, y: by - 35, w: 75, h: 65 };
+      // ÁRBOL DE NAVIDAD GRANDE Y DETALLADO
+      rect(arbX - 7, sueloY - 18, 14, 18, '#3d1e10');
+      const niveles = [
+        { w: 86, h: 26, dy: 40 },
+        { w: 70, h: 24, dy: 60 },
+        { w: 54, h: 22, dy: 78 },
+        { w: 38, h: 20, dy: 94 },
+        { w: 22, h: 16, dy: 108 }
+      ];
+      niveles.forEach((n, idx) => {
+        rect(arbX - n.w / 2, sueloY - n.dy, n.w, n.h, idx % 2 === 0 ? '#143627' : '#1b4332');
+        rect(arbX - n.w / 2 + 4, sueloY - n.dy, n.w - 8, 5, '#2d6a4f');
+      });
+
+      // Estrella en la punta
+      const estY = sueloY - 122;
+      const estrellaEncendida = estado >= 3;
+      const colEstrella = estrellaEncendida ? (Math.floor(t * 5) % 2 === 0 ? '#ffd166' : '#fff3b0') : '#64748b';
+      rect(arbX - 5, estY, 10, 10, colEstrella);
+      rect(arbX - 2, estY - 4, 4, 18, colEstrella);
+      rect(arbX - 9, estY + 3, 18, 4, colEstrella);
+
+      if (estado === 2) {
+        // Paso 2: Tocar la estrella del árbol para iluminar la Navidad
+        dibujarFlecha(arbX, estY - 8, t);
+        hotspot = { x: arbX - 35, y: estY - 30, w: 70, h: 70 };
+      }
+
+      if (estrellaEncendida) {
+        // Guirnaldas y bolas de colores encendidas
+        const adornos = [
+          { dx: -22, dy: -26, c: '#d90429' }, { dx: 20, dy: -28, c: '#ffd166' },
+          { dx: -14, dy: -46, c: '#00bbf9' }, { dx: 15, dy: -50, c: '#d90429' },
+          { dx: -18, dy: -66, c: '#ffd166' }, { dx: 12, dy: -70, c: '#38b000' },
+          { dx: -8, dy: -84, c: '#d90429' },  { dx: 7, dy: -88, c: '#ffd166' },
+          { dx: 0, dy: -102, c: '#00bbf9' }
+        ];
+        adornos.forEach((a, i) => {
+          const on = (Math.floor(t * 3.5) + i) % 2 === 0;
+          rect(arbX + a.dx, sueloY + a.dy, 4, 4, on ? a.c : '#081c15');
+        });
+
+        // Montón de regalos bajo el árbol
+        rect(arbX - 38, sueloY - 14, 18, 14, '#d90429');
+        rect(arbX - 30, sueloY - 14, 3, 14, '#fff');
+        rect(arbX + 18, sueloY - 16, 22, 16, '#0077b6');
+        rect(arbX + 27, sueloY - 16, 4, 16, '#ffd166');
+        rect(arbX + 4, sueloY - 10, 14, 10, '#2b9348');
+        rect(arbX + 10, sueloY - 10, 2, 10, '#d90429');
+
+        if (estado === 3) {
+          // Paso 3: Regalo dorado cerrado brillante
+          const rx = arbX - 12, ry = sueloY - 20;
+          rect(rx - 2, ry - 2, 24, 22, '#000');
+          rect(rx, ry, 20, 18, '#ffd166');
+          rect(rx + 8, ry, 4, 18, '#d90429');
+          rect(rx, ry + 7, 20, 4, '#d90429');
+          dibujarFlecha(rx + 10, ry - 4, t);
+          hotspot = { x: rx - 25, y: ry - 30, w: 70, h: 65 };
+        } else if (estado === 4) {
+          // Paso 4: Regalo abierto + Billetes dorados flotando
+          const rx = arbX - 12, ry = sueloY - 13;
+          rect(rx, ry, 20, 13, '#e09f3e');
+          rect(rx - 7, ry + 4, 8, 5, '#ffd166');
+
+          const bx = rx + 1, by = ry - 20 + Math.sin(t * 5) * 2.5;
+          rect(bx - 2, by - 2, 22, 14, '#000');
+          rect(bx, by, 18, 10, '#fff8e7');
+          rect(bx + 3, by + 3, 5, 4, '#d90429');
+          rect(bx + 11, by + 3, 4, 4, '#2b9348');
+          dibujarFlecha(bx + 9, by - 4, t);
+          hotspot = { x: bx - 30, y: by - 35, w: 80, h: 70 };
+        }
       }
 
       ctx.restore();
     }
 
-    // --- DIBUJO ESCENAS 3 y 4: AVIÓN EN EL OCÉANO ---
+    // --- ESCENAS 5 y 6: VUELO SOBRE EL OCÉANO ---
     function escenaVuelo(t) {
-      rect(0, 0, W, H, '#070b19');
-      const vel = estado === 4 ? 95 : 22;
+      rect(0, 0, W, H, '#060a17');
+      const vel = estado === 6 ? 160 : 35;
 
-      for (let i = 0; i < 35; i++) {
-        const sx = W - ((t * vel + i * 37) % W);
-        const sy = (i * 29) % (H - 35);
-        rect(sx, sy, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, '#fff');
+      // Estrellas fugaces y fijas
+      for (let i = 0; i < 55; i++) {
+        const sx = W - ((t * vel + i * 53) % W);
+        const sy = (i * 37) % (H * 0.72);
+        rect(sx, sy, estado === 6 ? 6 : 2, 2, i % 3 === 0 ? '#ffd166' : '#fff');
       }
 
-      // Luna
-      rect(W - 42, 24, 16, 16, '#fff3b0');
+      // Luna reflejada en el mar
+      const lx = Math.floor(W * 0.8), ly = Math.floor(H * 0.16);
+      rect(lx, ly, 24, 24, '#fff3b0');
 
-      // Nubes
-      for (let i = 0; i < 6; i++) {
-        const nx = W - ((t * (vel * 1.6) + i * 65) % (W + 60));
-        const ny = H * 0.62 + (i % 3) * 12;
-        rect(nx, ny, 32, 7, '#1e293b');
-        rect(nx + 5, ny - 3, 20, 5, '#334155');
+      // Nubes detalladas con volumen
+      for (let i = 0; i < 7; i++) {
+        const nx = W - ((t * (vel * 1.4) + i * 95) % (W + 100));
+        const ny = H * 0.58 + (i % 3) * 18;
+        rect(nx, ny, 56, 12, '#1e293b');
+        rect(nx + 8, ny - 6, 38, 8, '#334155');
+        rect(nx + 16, ny - 10, 22, 6, '#475569');
       }
 
-      // Mar
-      rect(0, H - 22, W, 22, '#03045e');
-      for (let x = 0; x < W; x += 14) {
-        rect(x, H - 22 + Math.sin(t * 5 + x) * 1.5, 9, 2, '#0077b6');
+      // Océano Atlántico con reflejo lunar
+      const marY = Math.floor(H * 0.82);
+      rect(0, marY, W, H - marY, '#03045e');
+      for (let x = 0; x < W; x += 22) {
+        const ola = Math.sin(t * 5 + x) * 2;
+        rect(x, marY + ola, 14, 3, '#0077b6');
+      }
+      // Reflejo de la luna en el agua
+      for (let ry = marY + 6; ry < H; ry += 8) {
+        rect(lx + 4 + Math.sin(t * 4 + ry) * 4, ry, 16, 2, 'rgba(255, 243, 176, 0.35)');
       }
 
-      if (estado === 4) avionX += 2.2;
-      const ax = Math.floor(W * 0.42 + avionX);
-      const ay = Math.floor(H * 0.45 + Math.sin(t * 4) * 2.5);
+      if (estado === 6) avionX += 4.2;
+      const ax = Math.floor(W * 0.38 + avionX);
+      const ay = Math.floor(H * 0.42 + Math.sin(t * 4) * 4);
 
-      dibujarAvion(ax, ay, t, estado === 4);
+      dibujarAvionDetallado(ax, ay, t, estado === 6);
 
-      if (estado === 3) {
-        dibujarFlecha(ax + 4, ay - 9, t);
-        hotspot = { x: ax - 25, y: ay - 25, w: 65, h: 45 };
-      } else if (estado === 4 && ax > W + 25) {
-        estado = 5;
+      if (estado === 5) {
+        dibujarFlecha(ax + 12, ay - 14, t);
+        hotspot = { x: ax - 35, y: ay - 35, w: 100, h: 70 };
+      } else if (estado === 6 && ax > W + 45) {
+        estado = 7;
+        paracaidasY = -20;
       }
     }
 
-    // --- DIBUJO ESCENAS 5 y 6: NUEVA YORK ---
+    function dibujarAvionDetallado(ax, ay, t, turbo) {
+      // Estela / llamas de propulsor
+      const largo = turbo ? 14 : 6;
+      for (let i = 1; i <= largo; i++) {
+        const col = turbo ? (i % 2 === 0 ? '#ffd166' : '#f77f00') : 'rgba(255,255,255,0.45)';
+        rect(ax - 22 - i * 8, ay + 6 + (i % 2) * 2, 6, turbo ? 4 : 2, col);
+      }
+      // Cola
+      rect(ax - 24, ay - 12, 10, 14, '#d90429');
+      rect(ax - 22, ay - 10, 4, 8, '#fff');
+      // Fuselaje
+      rect(ax - 20, ay, 48, 13, '#f8f9fa');
+      rect(ax + 28, ay + 3, 10, 8, '#f8f9fa'); // Morro
+      rect(ax + 30, ay + 4, 5, 3, '#00bbf9'); // Cabina piloto
+      rect(ax - 12, ay + 7, 36, 3, '#d90429'); // Línea roja
+      // Ventanillas pasajeros
+      for (let vx = ax - 10; vx <= ax + 18; vx += 6) {
+        rect(vx, ay + 3, 3, 3, '#00bbf9');
+      }
+      // Ala y turbina
+      rect(ax - 4, ay + 10, 18, 6, '#cbd5e1');
+      rect(ax + 2, ay + 14, 8, 4, '#64748b');
+      if (Math.floor(t * 6) % 2 === 0) rect(ax + 6, ay + 17, 3, 3, '#d90429');
+    }
+
+    // --- ESCENAS 7 y 8: SKYLINE DE NUEVA YORK ---
     function escenaNuevaYork(t) {
-      rect(0, 0, W, H, '#0b132b');
-      for (let i = 0; i < 28; i++) {
-        rect((i * 41) % W, (i * 23) % (H * 0.5), 1, 1, '#fff');
+      rect(0, 0, W, H, '#091124');
+      for (let i = 0; i < 45; i++) {
+        rect((i * 67) % W, (i * 31) % (H * 0.55), 2, 2, '#fff');
       }
 
-      const base = H - 20;
+      const base = Math.floor(H * 0.84);
       const cx = Math.floor(W / 2);
 
-      // Skyline centrado en pantalla
+      // Rascacielos detallados de Manhattan
       const edificios = [
-        { dx: -85, w: 20, h: 62, c: '#1b263b' },
-        { dx: -62, w: 24, h: 86, c: '#0d1b2a' },
-        { dx: -35, w: 18, h: 54, c: '#1b263b' },
-        { dx: -14, w: 28, h: 112, c: '#2b3a55', empire: true },
-        { dx: 18,  w: 22, h: 76, c: '#0d1b2a' },
-        { dx: 43,  w: 26, h: 94, c: '#1b263b' },
-        { dx: 72,  w: 20, h: 60, c: '#0d1b2a' }
+        { dx: -135, w: 32, h: 95,  c: '#1e293b' },
+        { dx: -98,  w: 38, h: 130, c: '#0f172a' },
+        { dx: -56,  w: 28, h: 82,  c: '#1e293b' },
+        { dx: -24,  w: 46, h: 168, c: '#27354f', empire: true },
+        { dx: 26,   w: 36, h: 118, c: '#0f172a' },
+        { dx: 66,   w: 42, h: 145, c: '#1e293b' },
+        { dx: 112,  w: 32, h: 90,  c: '#0f172a' }
       ];
 
-      edificios.forEach((ed) => {
+      edificios.forEach(ed => {
         const ex = cx + ed.dx;
         rect(ex, base - ed.h, ed.w, ed.h, ed.c);
         if (ed.empire) {
-          rect(ex + 6, base - ed.h - 13, 16, 13, '#415a77');
-          rect(ex + 13, base - ed.h - 26, 2, 13, '#ffd166');
-          if (Math.floor(t * 4) % 2 === 0) rect(ex + 13, base - ed.h - 28, 2, 2, '#d90429');
+          rect(ex + 8, base - ed.h - 20, 30, 20, '#3b4d6b');
+          rect(ex + 16, base - ed.h - 32, 14, 12, '#475569');
+          rect(ex + 22, base - ed.h - 52, 2, 20, '#ffd166');
+          if (Math.floor(t * 4) % 2 === 0) rect(ex + 21, base - ed.h - 55, 4, 4, '#d90429');
         }
-        for (let wy = base - ed.h + 6; wy < base - 8; wy += 8) {
-          for (let wx = ex + 4; wx < ex + ed.w - 4; wx += 6) {
-            if ((wx + wy) % 3 !== 0) rect(wx, wy, 2, 3, '#ffd166');
+        for (let wy = base - ed.h + 8; wy < base - 10; wy += 10) {
+          for (let wx = ex + 5; wx < ex + ed.w - 6; wx += 8) {
+            if ((wx + wy) % 3 !== 0) rect(wx, wy, 3, 4, '#ffd166');
           }
         }
       });
 
-      // Estatua de la Libertad a la izquierda
-      const libX = Math.max(8, cx - 108);
-      rect(libX, base - 15, 12, 15, '#415a77');
-      rect(libX + 3, base - 32, 6, 17, '#52b788');
-      rect(libX + 9, base - 40, 2, 10, '#52b788');
-      rect(libX + 9, base - 43, 3, 3, '#ffd166');
+      // Estatua de la Libertad detallada
+      const libX = Math.max(12, cx - 165);
+      rect(libX, base - 24, 18, 24, '#475569');
+      rect(libX + 4, base - 50, 10, 26, '#52b788');
+      rect(libX + 14, base - 62, 3, 14, '#52b788');
+      rect(libX + 13, base - 66, 5, 5, '#ffd166');
 
-      // Agua Hudson
-      rect(0, base, W, 20, '#03045e');
-
-      // Nieve cayendo sobre NY
-      for (let p of nieve) {
-        p.y += p.vy;
-        p.x += p.vx;
-        if (p.y > H) { p.y = 0; p.x = Math.random() * W; }
-        rect(p.x, p.y, p.s, p.s, '#fff');
+      // Río Hudson con reflejos dorados
+      rect(0, base, W, H - base, '#03045e');
+      for (let rx = cx - 120; rx < cx + 130; rx += 18) {
+        rect(rx, base + 8 + ((rx / 18) % 3) * 8, 10, 2, 'rgba(255, 209, 102, 0.3)');
       }
 
-      // Sobre dorado final sobre Manhattan
-      if (estado === 5) {
+      // Sobre bajando en paracaídas hasta el centro del cielo
+      if (estado === 7) {
+        const targetY = Math.floor(H * 0.28);
+        if (paracaidasY < targetY) paracaidasY += 0.6;
+        const sy = Math.floor(paracaidasY + Math.sin(t * 3) * 3);
+        const sx = cx - 24;
+
+        // Paracaídas
+        rect(sx + 6, sy - 24, 36, 10, '#f8f9fa');
+        rect(sx + 12, sy - 28, 24, 4, '#d90429');
+        rect(sx + 8, sy - 14, 2, 14, '#cbd5e1');
+        rect(sx + 38, sy - 14, 2, 14, '#cbd5e1');
+
         const seg = segMusica();
-        const listoParaAbrir = seg >= 85; // 1:25 exacto
+        const listo = seg >= 85; // 1:25 exacto
 
-        const sx = cx - 16;
-        const sy = Math.floor(H * 0.24 + Math.sin(t * 4) * 2);
+        const borde = listo ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000';
+        rect(sx - 2, sy - 2, 52, 36, borde);
+        rect(sx, sy, 48, 32, '#d90429');
+        rect(sx + 21, sy, 6, 32, '#ffd166');
+        rect(sx, sy + 13, 48, 6, '#ffd166');
 
-        // Si ya pasó el 1:25, brilla intensamente y muestra la flecha para abrir
-        const bordeColor = listoParaAbrir ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000';
-        rect(sx - 2, sy - 2, 36, 26, bordeColor);
-        rect(sx, sy, 32, 22, '#d90429');
-        rect(sx + 14, sy, 4, 22, '#ffd166');
-        rect(sx, sy + 9, 32, 4, '#ffd166');
-
-        if (listoParaAbrir) {
-          dibujarFlecha(sx + 16, sy - 4, t);
-          hotspot = { x: sx - 25, y: sy - 25, w: 82, h: 65 };
+        if (listo) {
+          dibujarFlecha(sx + 24, sy - 32, t);
+          hotspot = { x: sx - 25, y: sy - 45, w: 98, h: 95 };
         } else {
-          // Nota musical pixelada latiendo al ritmo mientras llega el 1:25
-          const latido = Math.floor(t * 3) % 2 === 0 ? 0 : -1;
-          rect(sx + 14, sy - 10 + latido, 2, 6, '#ffd166');
-          rect(sx + 16, sy - 10 + latido, 3, 2, '#ffd166');
-          rect(sx + 12, sy - 5 + latido, 4, 3, '#ffd166');
-          hotspot = { x: 0, y: 0, w: 0, h: 0 }; // Bloqueado hasta el 1:25
+          // Nota musical latiendo mientras llega el 1:25
+          const lat = Math.floor(t * 3.5) % 2 === 0 ? 0 : -2;
+          rect(sx + 22, sy - 42 + lat, 3, 10, '#ffd166');
+          rect(sx + 25, sy - 42 + lat, 5, 3, '#ffd166');
+          rect(sx + 18, sy - 34 + lat, 7, 5, '#ffd166');
+          hotspot = { x: 0, y: 0, w: 0, h: 0 };
         }
       }
     }
 
-    function dibujarAvion(ax, ay, t, turbo) {
-      const estela = turbo ? 9 : 4;
-      for (let i = 1; i <= estela; i++) {
-        rect(ax - 12 - i * 6, ay + 4 + (i % 2), 4, 2, turbo ? '#ffd166' : 'rgba(255,255,255,0.5)');
-      }
-      rect(ax - 12, ay, 28, 8, '#f8f9fa');
-      rect(ax + 16, ay + 2, 6, 5, '#f8f9fa');
-      rect(ax - 14, ay - 7, 6, 8, '#d90429');
-      rect(ax - 4, ay + 4, 14, 3, '#d90429');
-      for (let vx = ax - 6; vx <= ax + 10; vx += 4) rect(vx, ay + 2, 2, 2, '#00bbf9');
-      rect(ax - 2, ay + 6, 10, 4, '#cbd5e1');
-      if (Math.floor(t * 6) % 2 === 0) rect(ax + 2, ay + 9, 2, 2, '#d90429');
-    }
-
-    /* --- 3. BUCLE PRINCIPAL Y CONTROL DE TOQUES --- */
+    /* --- 3. BUCLE PRINCIPAL Y CONTROL TÁCTIL --- */
     function loop(now) {
       const t = now / 1000;
       ctx.clearRect(0, 0, W, H);
 
       if (estado === 0) {
-        escena0(t);
+        escenaExterior(t);
+      } else if (estado >= 1 && estado <= 4) {
+        escenaSalon(t);
+      } else if (estado === 5 || estado === 6) {
+        escenaVuelo(t);
+      } else if (estado >= 7) {
+        escenaNuevaYork(t);
+      }
+
+      // Nieve en exterior y en Nueva York
+      if (estado === 0 || estado >= 7) {
         for (let p of nieve) {
           p.y += p.vy; p.x += p.vx;
           if (p.y > H) { p.y = 0; p.x = Math.random() * W; }
           rect(p.x, p.y, p.s, p.s, '#fff');
         }
-      } else if (estado === 1 || estado === 2) {
-        escenaSalon(t);
-      } else if (estado === 3 || estado === 4) {
-        escenaVuelo(t);
-      } else if (estado === 5 || estado === 6) {
-        escenaNuevaYork(t);
+      }
+
+      // Chispas interactivas
+      for (let i = chispas.length - 1; i >= 0; i--) {
+        const c = chispas[i];
+        c.x += c.vx; c.y += c.vy; c.vy += 0.12; c.vida--;
+        rect(c.x, c.y, 3, 3, c.c);
+        if (c.vida <= 0) chispas.splice(i, 1);
       }
 
       // Confeti final
       for (let c of confeti) {
         c.vy += c.g; c.x += c.vx; c.y += c.vy;
-        rect(c.x, c.y, 2, 2, c.c);
+        rect(c.x, c.y, c.s, c.s, c.c);
       }
 
       requestAnimationFrame(loop);
@@ -510,8 +732,11 @@
 
       if (!dentro) return;
 
+      lanzarChispas(px, py, '#ffd166', 18);
+
       if (estado === 0) {
         estado = 1;
+        musicaIniciada = true;
         tiempoInicioMusica = performance.now();
         if (ytListo && player && typeof player.playVideo === 'function') {
           player.seekTo(0, true);
@@ -520,14 +745,18 @@
           player.playVideo();
         }
       } else if (estado === 1) {
-        estado = 2;
+        estado = 2; // Enciende chimenea
       } else if (estado === 2) {
-        estado = 3;
-        avionX = 0;
+        estado = 3; // Enciende árbol y regalos
       } else if (estado === 3) {
-        estado = 4;
-      } else if (estado === 5 && segMusica() >= 85) {
-        estado = 6;
+        estado = 4; // Abre regalo dorado y hace zoom
+      } else if (estado === 4) {
+        estado = 5; // Coge billetes y despega
+        avionX = 0;
+      } else if (estado === 5) {
+        estado = 6; // Activa turbo del avión
+      } else if (estado === 7 && segMusica() >= 85) {
+        estado = 8;
         hotspot = { x: 0, y: 0, w: 0, h: 0 };
         document.getElementById('tarjeta-final').classList.add('visible');
         explosionConfeti();
