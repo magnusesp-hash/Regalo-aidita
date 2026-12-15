@@ -96,11 +96,12 @@
     const canvas = document.getElementById('juego');
     const ctx = canvas.getContext('2d');
     const PIX = 2;
-    let W, H;
+    let W = 300;
+    let H = 300;
 
     function ajustar() {
-      W = canvas.width = Math.floor(window.innerWidth / PIX);
-      H = canvas.height = Math.floor(window.innerHeight / PIX);
+      W = canvas.width = Math.max(160, Math.floor(window.innerWidth / PIX));
+      H = canvas.height = Math.max(160, Math.floor(window.innerHeight / PIX));
     }
     window.addEventListener('resize', ajustar);
     ajustar();
@@ -196,14 +197,14 @@
     let avionX = 0;
     let avionYOffset = 0;
     let coposCazados = 0;
-    let copoDorado = { x: 0, y: 0, vy: 0.45 };
+    let copoDorado = { x: 150, y: 60, vy: 0.35 };
     let regalosSantaCazados = 0;
-    let regaloParacaidas = { x: 0, y: 0, vy: 0.4 };
+    let regaloParacaidas = { x: 150, y: 80, vy: 0.32 };
     let estrellasRecogidas = 0;
-    let estrellaObjetivo = { x: 0, y: 0, activa: false };
+    let estrellaObjetivo = { x: 180, y: 120, activa: false };
     let tapaAbierta = 0;
     let ultimoFuego = 0;
-    let hotspot = { x: 0, y: 0, w: 0, h: 0 };
+    let hotspot = { x: 0, y: 0, w: 9999, h: 9999 };
 
     function segMusica() {
       return audio.currentTime || 0;
@@ -214,7 +215,7 @@
         musicaIniciada = true;
         audio.currentTime = 0;
         audio.volume = 1.0;
-        audio.play();
+        audio.play().catch(() => {});
       }
     }
 
@@ -407,25 +408,25 @@
 
       if (estado === 0) {
         dibujarFlecha(farX + 3, farY - 6, t);
-        hotspot = { x: farX - 20, y: farY - 25, w: 48, h: 55 };
+        hotspot = { x: 0, y: 0, w: W, h: H };
       } else if (estado === 1) {
         dibujarFlecha(cx, cabY - 2, t);
-        hotspot = { x: cabX, y: cabY - 15, w: cabW, h: 25 };
+        hotspot = { x: cabX - 20, y: cabY - 30, w: cabW + 40, h: 55 };
       } else if (estado === 2) {
         dibujarFlecha(buzX + 6, buzY - 6, t);
-        hotspot = { x: buzX - 15, y: buzY - 25, w: 45, h: 50 };
+        hotspot = { x: buzX - 25, y: buzY - 35, w: 65, h: 70 };
       } else if (estado === 3) {
         dibujarFlecha(mx, my - 44, t);
-        hotspot = { x: mx - 25, y: my - 55, w: 50, h: 65 };
+        hotspot = { x: mx - 35, y: my - 65, w: 70, h: 80 };
       } else if (estado === 4) {
         dibujarFlecha(renX + 4, renY - 14, t);
-        hotspot = { x: renX - 18, y: renY - 25, w: 48, h: 48 };
+        hotspot = { x: renX - 28, y: renY - 35, w: 68, h: 65 };
       } else if (estado === 5) {
         dibujarFlecha(pinoIzqX, sueloY - 76, t);
-        hotspot = { x: pinoIzqX - 30, y: sueloY - 85, w: 60, h: 90 };
+        hotspot = { x: pinoIzqX - 40, y: sueloY - 95, w: 80, h: 105 };
       } else if (estado === 6) {
         dibujarFlecha(pinoDerX, sueloY - 80, t);
-        hotspot = { x: pinoDerX - 30, y: sueloY - 90, w: 60, h: 95 };
+        hotspot = { x: pinoDerX - 40, y: sueloY - 100, w: 80, h: 110 };
       } else if (estado === 7) {
         copoDorado.y += copoDorado.vy;
         copoDorado.x += Math.sin(t * 3) * 0.4;
@@ -436,10 +437,10 @@
         rect(cx2 - 2, cy2 - 8, 4, 16, '#fff3b0');
         rect(cx2 - 8, cy2 - 2, 16, 4, '#fff3b0');
         dibujarFlecha(cx2, cy2 - 10, t);
-        hotspot = { x: cx2 - 30, y: cy2 - 30, w: 60, h: 60 };
+        hotspot = { x: cx2 - 42, y: cy2 - 42, w: 84, h: 84 };
       } else if (estado === 8) {
         dibujarFlecha(cx, py - 4, t);
-        hotspot = { x: px - 25, y: py - 25, w: 82, h: 80 };
+        hotspot = { x: px - 35, y: py - 35, w: 102, h: 95 };
       }
     }
 
@@ -543,31 +544,26 @@
       rect(chimX + 18, chimY + 38, 44, 48, '#111827');
       rect(chimX + 24, chimY + 76, 32, 8, '#4a2511');
 
-      // GATITO BRITISH SHORTHAIR GRIS EN LA ALFOMBRA (rechoncho, mofletudo y con ojos ámbar)
+      // GATITO BRITISH SHORTHAIR GRIS EN LA ALFOMBRA
       const catX = chimX + 14, catY = sueloY + 12;
-      // Cuerpo esponjoso y redondito gris azulado
       rect(catX, catY, 16, 9, '#64748b');
-      rect(catX + 1, catY - 1, 14, 1, '#94a3b8'); // Lomo más claro
-      rect(catX + 1, catY + 9, 3, 2, '#475569');  // Patita trasera
-      rect(catX + 12, catY + 9, 3, 2, '#475569'); // Patita delantera
-      // Cabeza redonda con mofletes anchos típicos de British Shorthair
+      rect(catX + 1, catY - 1, 14, 1, '#94a3b8');
+      rect(catX + 1, catY + 9, 3, 2, '#475569');
+      rect(catX + 12, catY + 9, 3, 2, '#475569');
       rect(catX + 11, catY - 7, 11, 8, '#64748b');
-      rect(catX + 10, catY - 5, 13, 5, '#94a3b8'); // Mofletes redondos
-      // Orejitas cortas y separadas
+      rect(catX + 10, catY - 5, 13, 5, '#94a3b8');
       rect(catX + 11, catY - 9, 3, 2, '#475569');
       rect(catX + 19, catY - 9, 3, 2, '#475569');
-      // Ojos grandes redondos color cobre/ámbar y naricita gris oscuro
       rect(catX + 13, catY - 5, 2, 2, '#f59e0b');
       rect(catX + 18, catY - 5, 2, 2, '#f59e0b');
       rect(catX + 16, catY - 3, 2, 1, '#334155');
-      // Cola gruesa y esponjosa
       const cola = estado >= 10 ? Math.floor(Math.sin(t * 6) * 3) : 0;
       rect(catX - 6, catY + 3 + cola, 7, 3, '#475569');
       rect(catX - 5, catY + 3 + cola, 5, 2, '#64748b');
 
       if (estado === 9) {
         dibujarFlecha(chimX + 40, chimY + 56, t);
-        hotspot = { x: chimX, y: chimY + 25, w: 80, h: 65 };
+        hotspot = { x: chimX - 10, y: chimY + 15, w: 100, h: 80 };
       } else if (estado >= 10) {
         const llama = Math.sin(t * 16) * 4;
         rect(chimX + 24, chimY + 52 - llama, 32, 26 + llama, '#f77f00');
@@ -577,16 +573,16 @@
 
       if (estado === 10) {
         dibujarFlecha(chimX + 39, chimY + 2, t);
-        hotspot = { x: chimX + 5, y: chimY - 10, w: 70, h: 35 };
+        hotspot = { x: chimX - 5, y: chimY - 20, w: 90, h: 45 };
       } else if (estado === 11) {
         dibujarFlecha(estX + 26, estY - 14, t);
-        hotspot = { x: estX, y: estY - 25, w: 40, h: 35 };
+        hotspot = { x: estX - 15, y: estY - 35, w: 65, h: 55 };
       } else if (estado === 12) {
         dibujarFlecha(catX + 10, catY - 12, t);
-        hotspot = { x: catX - 15, y: catY - 28, w: 48, h: 48 };
+        hotspot = { x: catX - 25, y: catY - 35, w: 68, h: 65 };
       } else if (estado === 13) {
         dibujarFlecha(mesX + 13, mesY - 12, t);
-        hotspot = { x: mesX - 15, y: mesY - 30, w: 56, h: 55 };
+        hotspot = { x: mesX - 25, y: mesY - 40, w: 76, h: 70 };
       }
 
       rect(arbX - 7, sueloY - 18, 14, 18, '#3d1e10');
@@ -610,10 +606,10 @@
 
       if (estado === 14) {
         dibujarFlecha(trenX, trenY - 10, t);
-        hotspot = { x: trenX - 25, y: trenY - 25, w: 55, h: 40 };
+        hotspot = { x: trenX - 35, y: trenY - 35, w: 75, h: 55 };
       } else if (estado === 15) {
         dibujarFlecha(malX + 10, malY - 8, t);
-        hotspot = { x: malX - 15, y: malY - 25, w: 50, h: 45 };
+        hotspot = { x: malX - 25, y: malY - 35, w: 70, h: 60 };
       }
 
       const estY = sueloY - 122;
@@ -625,7 +621,7 @@
 
       if (estado === 16) {
         dibujarFlecha(arbX, estY - 8, t);
-        hotspot = { x: arbX - 35, y: estY - 30, w: 70, h: 70 };
+        hotspot = { x: arbX - 45, y: estY - 40, w: 90, h: 85 };
       }
 
       if (estrellaEncendida) {
@@ -655,7 +651,7 @@
           rect(rx + 8, ry, 4, 18, '#d90429');
           rect(rx, ry + 7, 20, 4, '#d90429');
           dibujarFlecha(rx + 10, ry - 4, t);
-          hotspot = { x: rx - 25, y: ry - 30, w: 70, h: 65 };
+          hotspot = { x: rx - 35, y: ry - 40, w: 90, h: 80 };
         } else if (estado === 18) {
           const rx = arbX - 12, ry = sueloY - 13;
           rect(rx, ry, 20, 13, '#e09f3e');
@@ -667,7 +663,7 @@
           rect(bx + 3, by + 3, 5, 4, '#d90429');
           rect(bx + 11, by + 3, 4, 4, '#2b9348');
           dibujarFlecha(bx + 9, by - 4, t);
-          hotspot = { x: bx - 30, y: by - 35, w: 80, h: 70 };
+          hotspot = { x: 0, y: 0, w: W, h: H };
         }
       }
 
@@ -720,7 +716,7 @@
       rect(gx - 7, gy + 5, 14, 2, '#d90429');
 
       dibujarFlecha(gx, gy - 20, t);
-      hotspot = { x: gx - 30, y: gy - 35, w: 60, h: 65 };
+      hotspot = { x: gx - 45, y: gy - 45, w: 90, h: 90 };
     }
 
     // --- ESCENAS 20 y 21: VUELO ATLÁNTICO ---
@@ -776,7 +772,7 @@
         rect(ex - 10, ey - 2, 20, 4, pulso);
 
         dibujarFlecha(ex, ey - 10, t);
-        hotspot = { x: ex - 32, y: ey - 32, w: 64, h: 64 };
+        hotspot = { x: ex - 45, y: ey - 45, w: 90, h: 90 };
       } else if (estado === 21 && ax > W + 45) {
         estado = 22;
       }
@@ -906,16 +902,16 @@
 
       if (estado === 22) {
         dibujarFlecha(cx + 98, sueloY - 160, t);
-        hotspot = { x: cx + 65, y: sueloY - 170, w: 65, h: 160 };
+        hotspot = { x: cx + 55, y: sueloY - 180, w: 85, h: 175 };
       } else if (estado === 23) {
         dibujarFlecha(cx - 85, sueloY - 64, t);
-        hotspot = { x: cx - 110, y: sueloY - 80, w: 50, h: 45 };
+        hotspot = { x: cx - 120, y: sueloY - 90, w: 70, h: 65 };
       } else if (estado === 24) {
         dibujarFlecha(libX + 13, sueloY - 64, t);
-        hotspot = { x: libX - 15, y: sueloY - 75, w: 50, h: 75 };
+        hotspot = { x: libX - 25, y: sueloY - 85, w: 70, h: 90 };
       } else if (estado === 25) {
         dibujarFlecha(treeX, starY - 10, t);
-        hotspot = { x: treeX - 35, y: starY - 30, w: 70, h: 70 };
+        hotspot = { x: treeX - 45, y: starY - 40, w: 90, h: 85 };
       }
 
       const pedX = cx + 38, pedY = sueloY - 12;
@@ -948,7 +944,7 @@
       if (estado === 26) {
         if (listo) {
           dibujarFlecha(pedX, lidY - 12, t);
-          hotspot = { x: boxX - 25, y: lidY - 35, w: boxW + 50, h: boxH + 60 };
+          hotspot = { x: boxX - 35, y: lidY - 45, w: boxW + 70, h: boxH + 75 };
         } else {
           const lat = Math.floor(t * 3.5) % 2 === 0 ? 0 : -2;
           rect(pedX - 2, lidY - 20 + lat, 3, 10, '#ffd166');
