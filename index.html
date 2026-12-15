@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Regalo para Aidita</title>
   <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       margin: 0;
       height: 100vh;
@@ -13,10 +17,13 @@
       align-items: center;
       background: #fdf6f0;
       font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
     }
     .sobre-contenedor {
+      position: relative;
       cursor: pointer;
       text-align: center;
+      user-select: none;
     }
     .sobre {
       position: relative;
@@ -30,11 +37,15 @@
       align-items: center;
       transition: transform 0.3s;
     }
-    .sobre:hover { transform: scale(1.03); }
+    .sobre:active {
+      transform: scale(0.97);
+    }
     .solapa {
       position: absolute;
       top: 0;
       left: 0;
+      width: 0;
+      height: 0;
       border-left: 150px solid transparent;
       border-right: 150px solid transparent;
       border-top: 115px solid #b83b3b;
@@ -50,55 +61,121 @@
       position: absolute;
       width: 260px;
       background: white;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      padding: 22px 18px;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
       text-align: center;
       opacity: 0;
-      transform: translateY(0);
-      transition: all 0.8s ease 0.3s;
+      transform: translateY(10px);
+      transition: all 0.7s ease 0.25s;
       z-index: 2;
       pointer-events: none;
     }
     .abierto .tarjeta {
       opacity: 1;
-      transform: translateY(-40px);
+      transform: translateY(-45px);
       z-index: 4;
       pointer-events: auto;
     }
     .texto-exterior {
       color: white;
       font-weight: bold;
-      font-size: 1.1rem;
-      margin-top: 60px;
+      font-size: 1.15rem;
+      margin-top: 65px;
       z-index: 2;
     }
-    .abierto .texto-exterior { display: none; }
+    .abierto .texto-exterior {
+      display: none;
+    }
     .boton-pdf {
       display: inline-block;
-      margin-top: 12px;
-      padding: 10px 18px;
+      margin-top: 14px;
+      padding: 12px 20px;
       background: #d94e4e;
       color: white;
       text-decoration: none;
-      border-radius: 6px;
+      border-radius: 8px;
       font-weight: bold;
+      font-size: 0.95rem;
     }
     #reproductor-oculto {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 200px;
+      height: 200px;
+      opacity: 0.01;
       pointer-events: none;
+      z-index: -1;
     }
   </style>
 </head>
 <body>
 
-  <div class="sobre-contenedor" onclick="abrirSobre()">
+  <div class="sobre-contenedor" id="contenedor">
     <div class="sobre" id="sobre">
       <div class="solapa"></div>
       <div class="texto-exterior">Toca para abrir tu regalo ✈️</div>
       <div class="tarjeta">
-        <h3 style="margin: 0 0 8px;">¡Nos vamos de viaje!</h3>
-        <p style="margin: 0; font-size: 0.9rem; color: #555
+        <h3 style="margin: 0 0 8px; color: #222;">¡Nos vamos de viaje!</h3>
+        <p style="margin: 0; font-size: 0.92rem; color: #555;">Prepara las maletas...</p>
+        <a href="https://drive.google.com/file/d/1s_URVAJ1rO64x-qlUqb54a4jKX88mUFd/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="boton-pdf" onclick="event.stopPropagation()">Ver billetes (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="reproductor-oculto">
+    <div id="player"></div>
+  </div>
+
+  <script>
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    var player;
+    var listo = false;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        height: '200',
+        width: '200',
+        videoId: 'daAG5JfNNFQ',
+        playerVars: {
+          'autoplay': 0,
+          'controls': 0,
+          'playsinline': 1,
+          'rel': 0
+        },
+        events: {
+          'onReady': function() {
+            listo = true;
+          }
+        }
+      });
+    }
+
+    var sobreAbierto = false;
+    function abrirSobre() {
+      if (sobreAbierto) return;
+      sobreAbierto = true;
+      document.getElementById('sobre').classList.add('abierto');
+      if (listo && player && typeof player.playVideo === 'function') {
+        player.unMute();
+        player.setVolume(100);
+        player.playVideo();
+      }
+    }
+
+    var contenedor = document.getElementById('contenedor');
+    contenedor.addEventListener('click', abrirSobre);
+    contenedor.addEventListener('touchstart', function(e) {
+      if (e.target.tagName !== 'A') {
+        abrirSobre();
+      }
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
