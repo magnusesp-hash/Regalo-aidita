@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🎄 Misión Navideña: Regalo para Aidita 🗽</title>
+  <title>🎄 Aidita's Christmas Quest 🗽</title>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -14,174 +14,20 @@
       overflow: hidden;
       background: #090d16;
       font-family: 'Press Start 2P', monospace, sans-serif;
-      color: #f8f9fa;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
       user-select: none;
     }
-
-    /* Lienzo principal Pixel Art */
-    #juego-canvas {
+    #juego {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       image-rendering: pixelated;
+      cursor: pointer;
       z-index: 1;
     }
-
-    /* HUD Superior */
-    .hud-top {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 92%;
-      max-width: 440px;
-      background: rgba(11, 19, 43, 0.92);
-      border: 4px solid #ffd166;
-      box-shadow: 0 0 0 4px #000, 0 6px 0 rgba(0,0,0,0.6);
-      padding: 10px 12px;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .hud-fila {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 9px;
-      color: #ffd166;
-    }
-
-    .barra-tiempo-ext {
-      width: 100%;
-      height: 14px;
-      background: #000;
-      border: 2px solid #fff;
-      padding: 2px;
-    }
-
-    .barra-tiempo-int {
-      height: 100%;
-      width: 0%;
-      background: repeating-linear-gradient(90deg, #d90429, #d90429 8px, #ff4d6d 8px, #ff4d6d 16px);
-      transition: width 0.25s linear;
-    }
-
-    /* Pantalla Inicial (Sobre flotante) */
-    .pantalla-inicio {
-      position: relative;
-      z-index: 15;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      cursor: pointer;
-      padding: 20px;
-    }
-
-    .sobre-pixel {
-      position: relative;
-      width: 250px;
-      height: 165px;
-      background: #d90429;
-      border: 4px solid #000;
-      box-shadow: inset -8px -8px 0 #8d0801, inset 6px 6px 0 #ff4d6d, 0 10px 0 #000;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      animation: flotar 2s steps(4) infinite;
-    }
-
-    @keyframes flotar {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-
-    .cinta-v {
-      position: absolute;
-      top: 0; bottom: 0; left: 50%;
-      width: 28px; transform: translateX(-50%);
-      background: #ffd166;
-      border-left: 4px solid #000; border-right: 4px solid #000;
-    }
-
-    .solapa-p {
-      position: absolute;
-      top: 0; left: 0;
-      border-left: 121px solid transparent;
-      border-right: 121px solid transparent;
-      border-top: 90px solid #8d0801;
-      z-index: 2;
-    }
-
-    .sello-p {
-      position: relative;
-      z-index: 3;
-      width: 50px; height: 50px;
-      background: #2b9348;
-      border: 4px solid #000;
-      display: flex; justify-content: center; align-items: center;
-      font-size: 20px; color: #ffd166;
-      box-shadow: 0 4px 0 #000;
-    }
-
-    .btn-start {
-      margin-top: 26px;
-      background: #111827;
-      border: 4px solid #ffd166;
-      box-shadow: 0 0 0 4px #000, 0 6px 0 #000;
-      padding: 14px 16px;
-      font-size: 11px;
-      line-height: 1.6;
-      color: #fff;
-      animation: parpadeo 1.1s steps(2) infinite;
-    }
-
-    @keyframes parpadeo {
-      0%, 55% { opacity: 1; }
-      56%, 100% { opacity: 0.35; }
-    }
-
-    /* Cuadro de diálogo estilo RPG abajo */
-    .caja-dialogo {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 92%;
-      max-width: 440px;
-      min-height: 92px;
-      background: #0b132b;
-      border: 4px solid #fff;
-      box-shadow: 0 0 0 4px #000, 0 8px 0 rgba(0,0,0,0.8);
-      padding: 14px;
-      z-index: 12;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .caja-dialogo.visible { display: flex; }
-
-    .dialogo-titulo {
-      font-size: 9px;
-      color: #ffd166;
-      margin-bottom: 8px;
-    }
-
-    .dialogo-texto {
-      font-size: 10px;
-      line-height: 1.65;
-      color: #fff;
-    }
-
-    /* Tarjeta Final (Desbloqueada en el minuto 1:25) */
     .tarjeta-final {
       position: relative;
       z-index: 20;
@@ -192,60 +38,40 @@
       background: #fff8e7;
       color: #111827;
       border: 4px solid #000;
-      box-shadow: inset -6px -6px 0 #e6ccb2, 0 0 0 4px #ffd166, 0 0 0 8px #000, 0 14px 0 rgba(0,0,0,0.7);
-      padding: 22px 16px;
-      width: 90%;
-      max-width: 400px;
-      animation: popFinal 0.5s steps(5) forwards;
+      box-shadow: inset -6px -6px 0 #e6ccb2, 0 0 0 4px #ffd166, 0 0 0 8px #000, 0 14px 0 rgba(0,0,0,0.75);
+      padding: 24px 18px;
+      width: 88%;
+      max-width: 380px;
+      animation: pop 0.45s steps(5) forwards;
     }
-
     .tarjeta-final.visible { display: flex; }
-
-    @keyframes popFinal {
+    @keyframes pop {
       0% { transform: scale(0.3); opacity: 0; }
-      75% { transform: scale(1.05); opacity: 1; }
+      75% { transform: scale(1.06); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
-
-    .badge-ny {
-      background: #d90429;
-      color: #fff;
-      border: 3px solid #000;
-      padding: 6px 10px;
-      font-size: 9px;
-      margin-bottom: 12px;
-      box-shadow: 3px 3px 0 #000;
-    }
-
     .titulo-ny {
       font-size: 14px;
       line-height: 1.5;
       color: #8d0801;
-      margin: 4px 0 12px;
+      margin: 0 0 18px;
       text-shadow: 2px 2px 0 #ffd166;
     }
-
-    .texto-ny {
-      font-size: 9.5px;
-      line-height: 1.7;
-      color: #222;
-      margin: 0 0 18px;
-    }
-
     .boton-billetes {
       display: inline-block;
       background: #2b9348;
       color: #fff;
       text-decoration: none;
       font-size: 11px;
-      line-height: 1.4;
-      padding: 14px 16px;
+      line-height: 1.5;
+      padding: 15px 18px;
       border: 4px solid #000;
       box-shadow: inset -4px -4px 0 #1b4332, inset 4px 4px 0 #52b788, 0 6px 0 #000;
     }
-
-    .oculto { display: none !important; }
-
+    .boton-billetes:active {
+      transform: translateY(4px);
+      box-shadow: inset -4px -4px 0 #1b4332, 0 2px 0 #000;
+    }
     #reproductor-oculto {
       position: fixed;
       bottom: 0; right: 0;
@@ -258,50 +84,16 @@
 </head>
 <body>
 
-  <canvas id="juego-canvas"></canvas>
+  <canvas id="juego"></canvas>
 
-  <!-- Barra superior de progreso sincronizada con 1:25 -->
-  <div class="hud-top oculto" id="hud">
-    <div class="hud-fila">
-      <span id="hud-capitulo">CAP. 1: HOGAR NAVIDEÑO</span>
-      <span id="hud-reloj">0:00 / 1:25</span>
-    </div>
-    <div class="barra-tiempo-ext">
-      <div class="barra-tiempo-int" id="barra-tiempo"></div>
-    </div>
-  </div>
-
-  <!-- Pantalla 0: Sobre inicial -->
-  <div class="pantalla-inicio" id="pantalla-inicio">
-    <div class="sobre-pixel">
-      <div class="solapa-p"></div>
-      <div class="cinta-v"></div>
-      <div class="sello-p">★</div>
-    </div>
-    <div class="btn-start">▶ TOCA PARA EMPEZAR<br>LA HISTORIA DE AIDITA ◀<br><span style="font-size:8px; color:#ffd166;">(🔊 SUBE EL VOLUMEN)</span></div>
-  </div>
-
-  <!-- Caja de historia RPG -->
-  <div class="caja-dialogo" id="caja-dialogo">
-    <div class="dialogo-titulo" id="dialogo-titulo">🎄 NOCHEBUENA</div>
-    <div class="dialogo-texto" id="dialogo-texto">...</div>
-  </div>
-
-  <!-- Pantalla Final (1:25) -->
   <div class="tarjeta-final" id="tarjeta-final">
-    <div class="badge-ny">🗽 DESTINO DESBLOQUEADO 🗽</div>
-    <div class="titulo-ny">¡NOS VAMOS A<br>NUEVA YORK, AIDITA!</div>
-    <p class="texto-ny">
-      FELIZ NAVIDAD 🎄✈️<br>
-      PREPARA EL ABRIGO Y LAS MALETAS.<br>
-      AQUÍ TIENES TUS BILLETES DE AVIÓN:
-    </p>
+    <div class="titulo-ny">🎄 ¡FELIZ NAVIDAD,<br>AIDITA! 🗽✈️</div>
     <a href="https://drive.google.com/file/d/1s_URVAJ1rO64x-qlUqb54a4jKX88mUFd/view?usp=drive_link"
        target="_blank"
        rel="noopener noreferrer"
        class="boton-billetes"
        onclick="event.stopPropagation()">
-      🎫 ABRIR BILLETES (PDF)
+      🎫 ABRIR BILLETES
     </a>
   </div>
 
@@ -324,394 +116,430 @@
       });
     }
 
-    /* --- 2. MOTOR GRÁFICO PIXEL ART (64-BITS) --- */
-    const canvas = document.getElementById('juego-canvas');
+    /* --- 2. MOTOR PIXEL ART INTERACTIVO --- */
+    const canvas = document.getElementById('juego');
     const ctx = canvas.getContext('2d');
+    const PIX = 4;
     let W, H;
-    const PIX = 4; // Tamaño de bloque pixelado
 
-    function ajustarPantalla() {
+    function ajustar() {
       W = canvas.width = Math.floor(window.innerWidth / PIX);
       H = canvas.height = Math.floor(window.innerHeight / PIX);
     }
-    window.addEventListener('resize', ajustarPantalla);
-    ajustarPantalla();
+    window.addEventListener('resize', ajustar);
+    ajustar();
 
-    // Partículas de nieve y confeti
-    const particulas = [];
-    for (let i = 0; i < 70; i++) {
-      particulas.push({
-        x: Math.random() * 400,
-        y: Math.random() * 400,
-        vy: 0.3 + Math.random() * 0.5,
-        vx: (Math.random() - 0.5) * 0.3,
-        color: '#ffffff',
-        size: Math.random() > 0.6 ? 2 : 1
-      });
-    }
+    // Nieve y confeti
+    const nieve = Array.from({ length: 65 }, () => ({
+      x: Math.random() * 400,
+      y: Math.random() * 400,
+      vy: 0.3 + Math.random() * 0.4,
+      vx: (Math.random() - 0.5) * 0.25,
+      s: Math.random() > 0.6 ? 2 : 1
+    }));
 
     const confeti = [];
-    function lanzarConfeti() {
+    function explosionConfeti() {
       const cols = ['#ffd166', '#d90429', '#38b000', '#00bbf9', '#ffffff'];
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < 130; i++) {
         confeti.push({
-          x: W / 2,
-          y: H / 2,
-          vx: (Math.random() - 0.5) * 4,
-          vy: -1.5 - Math.random() * 2.5,
+          x: W / 2, y: H * 0.45,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: -1.8 - Math.random() * 2.8,
           g: 0.07,
-          color: cols[Math.floor(Math.random() * cols.length)],
-          size: 2
+          c: cols[Math.floor(Math.random() * cols.length)]
         });
       }
     }
 
-    function rect(x, y, w, h, color) {
-      ctx.fillStyle = color;
+    function rect(x, y, w, h, c) {
+      ctx.fillStyle = c;
       ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
     }
 
-    // ESCENA 0: Noche nevada inicial
-    function dibujarEscenaInicio(t) {
-      rect(0, 0, W, H, '#0b132b');
-      rect(0, H - 18, W, 18, '#f8f9fa');
-      rect(0, H - 20, W, 2, '#cbd5e1');
-      dibujarNieve(1.2);
+    // Flecha amarilla estilo videojuego retro encima del objeto interactivo
+    function dibujarFlecha(x, y, t) {
+      const salto = Math.floor(Math.sin(t * 7) * 2.5);
+      const fy = y - 12 + salto;
+      rect(x - 1, fy - 5, 3, 5, '#ffd166');
+      rect(x - 4, fy, 9, 2, '#ffd166');
+      rect(x - 2, fy + 2, 5, 2, '#ffd166');
+      rect(x, fy + 4, 1, 2, '#ffd166');
+      // Borde negro sutil para contraste
+      rect(x, fy - 6, 1, 1, '#000');
     }
 
-    // ESCENA 1 (0:00 - 0:30): Hogar Navideño (Chimenea + Árbol + Regalos + Zoom)
-    function dibujarHogarNavideno(segundos, t) {
-      // Zoom progresivo hacia el árbol (de 1.0 a 1.35)
-      const progresoEscena = Math.min(segundos / 30, 1);
-      const zoom = 1 + progresoEscena * 0.35;
+    /* ESTADOS DEL JUEGO:
+       0: Sobre inicial en la nieve (Tocar para empezar música y entrar al salón)
+       1: Salón navideño (Tocar el regalo dorado bajo el árbol)
+       2: Zoom al árbol con regalo abierto y billete dorado (Tocar el billete)
+       3: Avión cruzando el océano (Tocar el avión para acelerar)
+       4: Avión acelerando hacia Nueva York (transición automática de 3s)
+       5: Skyline de Nueva York con sobre brillante (Se abre al tocarlo a partir del 1:25)
+       6: Final con tarjeta y confeti
+    */
+    let estado = 0;
+    let tiempoInicioMusica = 0;
+    let zoomActual = 1;
+    let transicionTimer = 0;
+    let avionX = 0;
+    let hotspot = { x: 0, y: 0, w: 0, h: 0 }; // Zona táctil del objeto activo
 
-      ctx.save();
-      ctx.translate(W * 0.62, H * 0.55);
-      ctx.scale(zoom, zoom);
-      ctx.translate(-W * 0.62, -H * 0.55);
+    function segMusica() {
+      if (!tiempoInicioMusica) return 0;
+      let s = (performance.now() - tiempoInicioMusica) / 1000;
+      if (ytListo && player && typeof player.getCurrentTime === 'function') {
+        const yt = player.getCurrentTime();
+        if (yt > 0.5) s = yt;
+      }
+      return s;
+    }
 
-      // Pared cálida de madera y suelo
-      rect(0, 0, W, H, '#3d1e10');
-      for (let y = 0; y < H; y += 12) rect(0, y, W, 1, '#2b140a');
-      rect(0, H - 34, W, 34, '#5c2c16');
-      rect(0, H - 35, W, 2, '#1f0e07');
+    // --- DIBUJO ESCENA 0: SOBRE INICIAL ---
+    function escena0(t) {
+      rect(0, 0, W, H, '#0b132b');
+      // Estrellas
+      for (let i = 0; i < 25; i++) {
+        rect((i * 47) % W, (i * 31) % (H - 30), 1, 1, (Math.floor(t * 2) + i) % 2 === 0 ? '#fff' : '#64748b');
+      }
+      // Suelo nevado y arbolitos
+      rect(0, H - 18, W, 18, '#f8f9fa');
+      rect(0, H - 20, W, 2, '#cbd5e1');
+
+      const sx = Math.floor(W / 2 - 28);
+      const sy = Math.floor(H / 2 - 18 + Math.sin(t * 3) * 2);
+
+      // Sobre pixelado
+      rect(sx - 2, sy - 2, 60, 40, '#000');
+      rect(sx, sy, 56, 36, '#d90429');
+      rect(sx + 25, sy, 6, 36, '#ffd166'); // Cinta
+      rect(sx, sy + 15, 56, 6, '#ffd166');
+      rect(sx + 23, sy + 13, 10, 10, '#2b9348'); // Sello verde
+      rect(sx + 27, sy + 17, 2, 2, '#ffd166');
+
+      dibujarFlecha(sx + 28, sy - 4, t);
+      hotspot = { x: sx - 15, y: sy - 20, w: 90, h: 75 };
+    }
+
+    // --- DIBUJO ESCENAS 1 y 2: HOGAR NAVIDEÑO ---
+    function escenaSalon(t) {
+      const targetZoom = estado === 2 ? 1.45 : 1.0;
+      zoomActual += (targetZoom - zoomActual) * 0.08;
 
       const cx = Math.floor(W / 2);
-      const sueloY = H - 34;
+      const sueloY = H - 26;
+      const arbX = cx + 38;
 
-      // Ventana nevando a la izquierda
-      const winX = Math.max(10, cx - 85);
-      const winY = sueloY - 72;
-      rect(winX - 2, winY - 2, 34, 42, '#f8f9fa');
-      rect(winX, winY, 30, 38, '#0b132b');
-      // Copos dentro de la ventana
-      rect(winX + 6 + Math.sin(t * 2) * 2, winY + ((t * 10) % 34), 2, 2, '#fff');
-      rect(winX + 20, winY + ((t * 14 + 12) % 34), 2, 2, '#fff');
-      rect(winX + 14, winY, 2, 38, '#5c2c16');
-      rect(winX, winY + 18, 30, 2, '#5c2c16');
+      ctx.save();
+      ctx.translate(arbX, sueloY - 25);
+      ctx.scale(zoomActual, zoomActual);
+      ctx.translate(-arbX, -(sueloY - 25));
 
-      // Chimenea de ladrillo en el centro-izquierda
-      const chimX = cx - 42;
-      const chimY = sueloY - 56;
-      rect(chimX, chimY, 52, 56, '#9b2226');
-      // Ladrillos detalle
-      rect(chimX + 4, chimY + 8, 10, 4, '#ae2012');
-      rect(chimX + 36, chimY + 16, 10, 4, '#ae2012');
-      // Repisa de madera
-      rect(chimX - 4, chimY - 4, 60, 5, '#7f4f24');
-      // Calcetines navideños colgados
-      rect(chimX + 8, chimY + 1, 6, 9, '#d90429');
-      rect(chimX + 8, chimY + 1, 6, 2, '#fff');
-      rect(chimX + 38, chimY + 1, 6, 9, '#2b9348');
-      rect(chimX + 38, chimY + 1, 6, 2, '#fff');
-      // Hueco de la chimenea y fuego animado
-      rect(chimX + 12, chimY + 26, 28, 30, '#111');
+      // Pared y suelo de madera
+      rect(0, 0, W, H, '#3d1e10');
+      for (let y = 0; y < H; y += 10) rect(0, y, W, 1, '#2b140a');
+      rect(0, sueloY, W, 26, '#5c2c16');
+      rect(0, sueloY - 1, W, 2, '#1f0e07');
+
+      // Ventana nevando
+      const winX = Math.max(8, cx - 80);
+      const winY = sueloY - 68;
+      rect(winX - 2, winY - 2, 32, 40, '#f8f9fa');
+      rect(winX, winY, 28, 36, '#0b132b');
+      rect(winX + 6, winY + ((t * 9) % 32), 2, 2, '#fff');
+      rect(winX + 19, winY + ((t * 13 + 10) % 32), 2, 2, '#fff');
+      rect(winX + 13, winY, 2, 36, '#5c2c16');
+      rect(winX, winY + 17, 28, 2, '#5c2c16');
+
+      // Chimenea con fuego y calcetines
+      const chimX = cx - 40;
+      const chimY = sueloY - 54;
+      rect(chimX, chimY, 50, 54, '#9b2226');
+      rect(chimX + 5, chimY + 10, 8, 4, '#ae2012');
+      rect(chimX + 34, chimY + 18, 8, 4, '#ae2012');
+      rect(chimX - 3, chimY - 4, 56, 5, '#7f4f24');
+      // Calcetines
+      rect(chimX + 7, chimY + 1, 6, 9, '#d90429');
+      rect(chimX + 7, chimY + 1, 6, 2, '#fff');
+      rect(chimX + 36, chimY + 1, 6, 9, '#2b9348');
+      rect(chimX + 36, chimY + 1, 6, 2, '#fff');
+      // Fuego
+      rect(chimX + 11, chimY + 25, 28, 29, '#111');
       const llama = Math.sin(t * 15) * 2;
-      rect(chimX + 16, chimY + 42 - llama, 20, 14 + llama, '#f77f00');
-      rect(chimX + 20, chimY + 46 - llama * 0.5, 12, 10 + llama * 0.5, '#fcbf49');
-      rect(chimX + 23, chimY + 50, 6, 6, '#fff3b0');
+      rect(chimX + 15, chimY + 40 - llama, 20, 14 + llama, '#f77f00');
+      rect(chimX + 19, chimY + 44 - llama * 0.5, 12, 10 + llama * 0.5, '#fcbf49');
+      rect(chimX + 22, chimY + 48, 6, 6, '#fff3b0');
 
-      // Árbol de Navidad grande a la derecha
-      const arbX = cx + 44;
-      rect(arbX - 5, sueloY - 12, 10, 12, '#4a2511'); // Tronco
-      // Capas del árbol
+      // Árbol de Navidad
+      rect(arbX - 4, sueloY - 12, 8, 12, '#4a2511');
       for (let i = 0; i < 4; i++) {
-        const ancho = 54 - i * 11;
-        const alto = 18;
-        const yCapa = sueloY - 26 - i * 14;
-        rect(arbX - ancho / 2, yCapa, ancho, alto, i % 2 === 0 ? '#1b4332' : '#2d6a4f');
+        const aw = 52 - i * 10;
+        rect(arbX - aw / 2, sueloY - 25 - i * 13, aw, 17, i % 2 === 0 ? '#1b4332' : '#2d6a4f');
       }
-      // Estrella brillante arriba
+      // Estrella
       const brillo = Math.floor(t * 4) % 2 === 0 ? '#ffd166' : '#fff3b0';
-      rect(arbX - 3, sueloY - 82, 6, 6, brillo);
-      rect(arbX - 1, sueloY - 84, 2, 10, brillo);
-      rect(arbX - 5, sueloY - 80, 10, 2, brillo);
+      rect(arbX - 3, sueloY - 78, 6, 6, brillo);
+      rect(arbX - 1, sueloY - 80, 2, 10, brillo);
+      rect(arbX - 5, sueloY - 76, 10, 2, brillo);
 
-      // Luces parpadeantes en el árbol
+      // Luces del árbol
       const luces = [
-        { dx: -12, dy: -22, c: '#d90429' },
-        { dx: 10, dy: -25, c: '#ffd166' },
-        { dx: -6, dy: -40, c: '#00bbf9' },
-        { dx: 8, dy: -45, c: '#d90429' },
-        { dx: 0, dy: -60, c: '#ffd166' }
+        { dx: -11, dy: -20, c: '#d90429' },
+        { dx: 9, dy: -24, c: '#ffd166' },
+        { dx: -6, dy: -38, c: '#00bbf9' },
+        { dx: 7, dy: -44, c: '#d90429' },
+        { dx: 0, dy: -58, c: '#ffd166' }
       ];
-      luces.forEach((l, idx) => {
-        const encendida = (Math.floor(t * 3) + idx) % 2 === 0;
-        rect(arbX + l.dx, sueloY + l.dy, 3, 3, encendida ? l.c : '#081c15');
+      luces.forEach((l, i) => {
+        rect(arbX + l.dx, sueloY + l.dy, 3, 3, (Math.floor(t * 3) + i) % 2 === 0 ? l.c : '#081c15');
       });
 
-      // Montón de regalos bajo el árbol
-      rect(arbX - 24, sueloY - 10, 14, 10, '#d90429'); // Regalo rojo
-      rect(arbX - 18, sueloY - 10, 2, 10, '#ffd166');
-      rect(arbX + 10, sueloY - 12, 16, 12, '#0077b6'); // Regalo azul
-      rect(arbX + 17, sueloY - 12, 2, 12, '#fff');
+      // Otros regalos decorativos
+      rect(arbX - 22, sueloY - 9, 12, 9, '#d90429');
+      rect(arbX - 17, sueloY - 9, 2, 9, '#fff');
+      rect(arbX + 11, sueloY - 11, 14, 11, '#0077b6');
+      rect(arbX + 17, sueloY - 11, 2, 11, '#ffd166');
 
-      // REGALO DORADO ESPECIAL (Brilla cada vez más al acercarnos)
-      const pulse = Math.floor(t * 6) % 2 === 0 ? '#ffd166' : '#ff9f1c';
-      rect(arbX - 7, sueloY - 14, 16, 14, pulse);
-      rect(arbX, sueloY - 14, 2, 14, '#d90429');
-      rect(arbX - 7, sueloY - 8, 16, 2, '#d90429');
+      if (estado === 1) {
+        // Regalo dorado cerrado bajo el árbol
+        const rx = arbX - 6;
+        const ry = sueloY - 13;
+        rect(rx - 1, ry - 1, 16, 14, '#000');
+        rect(rx, ry, 14, 12, '#ffd166');
+        rect(rx + 6, ry, 2, 12, '#d90429');
+        rect(rx, ry + 5, 14, 2, '#d90429');
+        dibujarFlecha(rx + 7, ry - 3, t);
+        hotspot = { x: rx - 25, y: ry - 30, w: 65, h: 55 };
+      } else if (estado === 2) {
+        // Caja abierta + Billete brillante flotando
+        const rx = arbX - 6;
+        const ry = sueloY - 9;
+        rect(rx, ry, 14, 9, '#e09f3e'); // Base caja
+        rect(rx - 4, ry + 2, 6, 4, '#ffd166'); // Tapa caída
+
+        const bx = rx + 1;
+        const by = ry - 12 + Math.sin(t * 5) * 1.5;
+        rect(bx - 1, by - 1, 14, 9, '#000');
+        rect(bx, by, 12, 7, '#fff8e7');
+        rect(bx + 2, by + 2, 4, 3, '#d90429');
+        rect(bx + 8, by + 2, 2, 3, '#2b9348');
+        dibujarFlecha(bx + 6, by - 3, t);
+        hotspot = { x: bx - 30, y: by - 35, w: 75, h: 65 };
+      }
 
       ctx.restore();
     }
 
-    // ESCENA 2 (0:30 - 1:05): Avión pixelado cruzando el océano de noche
-    function dibujarVueloOceanico(segundos, t) {
-      // Cielo nocturno profundo
+    // --- DIBUJO ESCENAS 3 y 4: AVIÓN EN EL OCÉANO ---
+    function escenaVuelo(t) {
       rect(0, 0, W, H, '#070b19');
+      const vel = estado === 4 ? 95 : 22;
 
-      // Estrellas pasando rápido
       for (let i = 0; i < 35; i++) {
-        const sx = (W - ((t * 25 + i * 37) % W));
-        const sy = (i * 29) % (H - 45);
-        rect(sx, sy, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, i % 2 === 0 ? '#fff' : '#ffd166');
+        const sx = W - ((t * vel + i * 37) % W);
+        const sy = (i * 29) % (H - 35);
+        rect(sx, sy, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, '#fff');
       }
 
-      // Luna llena pixelada
-      rect(W - 45, 36, 18, 18, '#fff3b0');
-      rect(W - 41, 38, 4, 4, '#f4d35e');
+      // Luna
+      rect(W - 42, 24, 16, 16, '#fff3b0');
 
-      // Nubes pasando debajo
+      // Nubes
       for (let i = 0; i < 6; i++) {
-        const nx = W - ((t * 45 + i * 65) % (W + 60));
-        const ny = H * 0.62 + (i % 3) * 14;
-        rect(nx, ny, 34, 8, '#1e293b');
-        rect(nx + 6, ny - 4, 22, 6, '#334155');
+        const nx = W - ((t * (vel * 1.6) + i * 65) % (W + 60));
+        const ny = H * 0.62 + (i % 3) * 12;
+        rect(nx, ny, 32, 7, '#1e293b');
+        rect(nx + 5, ny - 3, 20, 5, '#334155');
       }
 
-      // Océano Atlántico abajo
-      rect(0, H - 24, W, 24, '#03045e');
-      for (let x = 0; x < W; x += 16) {
-        const ola = Math.sin(t * 5 + x) * 1.5;
-        rect(x, H - 24 + ola, 10, 2, '#0077b6');
+      // Mar
+      rect(0, H - 22, W, 22, '#03045e');
+      for (let x = 0; x < W; x += 14) {
+        rect(x, H - 22 + Math.sin(t * 5 + x) * 1.5, 9, 2, '#0077b6');
       }
 
-      // AVIÓN PIXEL ART EN EL CENTRO
-      const ax = Math.floor(W * 0.45);
-      const ay = Math.floor(H * 0.44 + Math.sin(t * 3) * 3);
-      dibujarAvionPixel(ax, ay, t);
+      if (estado === 4) avionX += 2.2;
+      const ax = Math.floor(W * 0.42 + avionX);
+      const ay = Math.floor(H * 0.45 + Math.sin(t * 4) * 2.5);
+
+      dibujarAvion(ax, ay, t, estado === 4);
+
+      if (estado === 3) {
+        dibujarFlecha(ax + 4, ay - 9, t);
+        hotspot = { x: ax - 25, y: ay - 25, w: 65, h: 45 };
+      } else if (estado === 4 && ax > W + 25) {
+        estado = 5;
+      }
     }
 
-    // ESCENA 3 (1:05 - 1:25): Llegada al Skyline de Nueva York
-    function dibujarNuevaYork(segundos, t) {
-      const progresoNY = Math.min((segundos - 65) / 20, 1);
-
-      // Cielo nocturno de Manhattan
+    // --- DIBUJO ESCENAS 5 y 6: NUEVA YORK ---
+    function escenaNuevaYork(t) {
       rect(0, 0, W, H, '#0b132b');
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < 28; i++) {
         rect((i * 41) % W, (i * 23) % (H * 0.5), 1, 1, '#fff');
       }
 
-      // Skyline de edificios de Nueva York entrando desde la derecha
-      const offsetX = Math.floor((1 - progresoNY) * 60);
-      const base = H - 22;
+      const base = H - 20;
+      const cx = Math.floor(W / 2);
+
+      // Skyline centrado en pantalla
       const edificios = [
-        { x: 10, w: 22, h: 65, c: '#1b263b' },
-        { x: 35, w: 26, h: 90, c: '#0d1b2a' },
-        { x: 65, w: 20, h: 55, c: '#1b263b' },
-        // Empire State Building
-        { x: 90, w: 28, h: 115, c: '#2b3a55', empire: true },
-        { x: 124, w: 24, h: 78, c: '#0d1b2a' },
-        { x: 152, w: 30, h: 98, c: '#1b263b' },
-        { x: 186, w: 22, h: 62, c: '#0d1b2a' }
+        { dx: -85, w: 20, h: 62, c: '#1b263b' },
+        { dx: -62, w: 24, h: 86, c: '#0d1b2a' },
+        { dx: -35, w: 18, h: 54, c: '#1b263b' },
+        { dx: -14, w: 28, h: 112, c: '#2b3a55', empire: true },
+        { dx: 18,  w: 22, h: 76, c: '#0d1b2a' },
+        { dx: 43,  w: 26, h: 94, c: '#1b263b' },
+        { dx: 72,  w: 20, h: 60, c: '#0d1b2a' }
       ];
 
       edificios.forEach((ed) => {
-        const ex = ed.x + offsetX;
-        if (ex < W + 30) {
-          rect(ex, base - ed.h, ed.w, ed.h, ed.c);
-          if (ed.empire) {
-            rect(ex + 6, base - ed.h - 14, 16, 14, '#415a77');
-            rect(ex + 13, base - ed.h - 28, 2, 14, '#ffd166');
-            // Luz roja parpadeante en la punta del Empire State
-            if (Math.floor(t * 4) % 2 === 0) rect(ex + 13, base - ed.h - 30, 2, 2, '#d90429');
-          }
-          // Ventanas iluminadas
-          for (let wy = base - ed.h + 6; wy < base - 8; wy += 8) {
-            for (let wx = ex + 4; wx < ex + ed.w - 4; wx += 6) {
-              if ((wx + wy) % 3 !== 0) {
-                rect(wx, wy, 2, 3, '#ffd166');
-              }
-            }
+        const ex = cx + ed.dx;
+        rect(ex, base - ed.h, ed.w, ed.h, ed.c);
+        if (ed.empire) {
+          rect(ex + 6, base - ed.h - 13, 16, 13, '#415a77');
+          rect(ex + 13, base - ed.h - 26, 2, 13, '#ffd166');
+          if (Math.floor(t * 4) % 2 === 0) rect(ex + 13, base - ed.h - 28, 2, 2, '#d90429');
+        }
+        for (let wy = base - ed.h + 6; wy < base - 8; wy += 8) {
+          for (let wx = ex + 4; wx < ex + ed.w - 4; wx += 6) {
+            if ((wx + wy) % 3 !== 0) rect(wx, wy, 2, 3, '#ffd166');
           }
         }
       });
 
-      // Estatua de la Libertad pixelada a la izquierda
-      const libX = 14 - Math.floor((1 - progresoNY) * 20);
-      rect(libX, base - 16, 12, 16, '#415a77'); // Pedestal
-      rect(libX + 3, base - 34, 6, 18, '#52b788'); // Túnica
-      rect(libX + 9, base - 42, 2, 10, '#52b788'); // Brazo antorcha
-      rect(libX + 9, base - 45, 3, 3, '#ffd166'); // Llama antorcha
+      // Estatua de la Libertad a la izquierda
+      const libX = Math.max(8, cx - 108);
+      rect(libX, base - 15, 12, 15, '#415a77');
+      rect(libX + 3, base - 32, 6, 17, '#52b788');
+      rect(libX + 9, base - 40, 2, 10, '#52b788');
+      rect(libX + 9, base - 43, 3, 3, '#ffd166');
 
-      // Río Hudson abajo
-      rect(0, base, W, 22, '#03045e');
+      // Agua Hudson
+      rect(0, base, W, 20, '#03045e');
 
-      // Avión sobrevolando Nueva York
-      const ax = Math.floor(W * 0.25 + progresoNY * (W * 0.35));
-      const ay = Math.floor(H * 0.28 + Math.sin(t * 4) * 2);
-      dibujarAvionPixel(ax, ay, t);
-
-      dibujarNieve(0.8);
-    }
-
-    function dibujarAvionPixel(ax, ay, t) {
-      // Estela blanca detrás del avión
-      for (let i = 1; i <= 5; i++) {
-        rect(ax - 12 - i * 8, ay + 4 + (i % 2), 5, 2, 'rgba(255,255,255,0.5)');
-      }
-      // Fuselaje
-      rect(ax - 12, ay, 28, 8, '#f8f9fa');
-      rect(ax + 16, ay + 2, 6, 5, '#f8f9fa'); // Morro
-      rect(ax - 14, ay - 7, 6, 8, '#d90429'); // Cola roja
-      rect(ax - 4, ay + 4, 14, 3, '#d90429'); // Franja roja
-      // Ventanillas
-      for (let vx = ax - 6; vx <= ax + 10; vx += 4) {
-        rect(vx, ay + 2, 2, 2, '#00bbf9');
-      }
-      // Ala
-      rect(ax - 2, ay + 6, 10, 4, '#cbd5e1');
-      // Luz de navegación parpadeante
-      if (Math.floor(t * 6) % 2 === 0) {
-        rect(ax + 2, ay + 9, 2, 2, '#d90429');
-      }
-    }
-
-    function dibujarNieve(mult) {
-      for (let p of particulas) {
-        p.y += p.vy * mult;
+      // Nieve cayendo sobre NY
+      for (let p of nieve) {
+        p.y += p.vy;
         p.x += p.vx;
         if (p.y > H) { p.y = 0; p.x = Math.random() * W; }
-        if (p.x > W) p.x = 0;
-        if (p.x < 0) p.x = W;
-        rect(p.x, p.y, p.size, p.size, p.color);
+        rect(p.x, p.y, p.s, p.s, '#fff');
+      }
+
+      // Sobre dorado final sobre Manhattan
+      if (estado === 5) {
+        const seg = segMusica();
+        const listoParaAbrir = seg >= 85; // 1:25 exacto
+
+        const sx = cx - 16;
+        const sy = Math.floor(H * 0.24 + Math.sin(t * 4) * 2);
+
+        // Si ya pasó el 1:25, brilla intensamente y muestra la flecha para abrir
+        const bordeColor = listoParaAbrir ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000';
+        rect(sx - 2, sy - 2, 36, 26, bordeColor);
+        rect(sx, sy, 32, 22, '#d90429');
+        rect(sx + 14, sy, 4, 22, '#ffd166');
+        rect(sx, sy + 9, 32, 4, '#ffd166');
+
+        if (listoParaAbrir) {
+          dibujarFlecha(sx + 16, sy - 4, t);
+          hotspot = { x: sx - 25, y: sy - 25, w: 82, h: 65 };
+        } else {
+          // Nota musical pixelada latiendo al ritmo mientras llega el 1:25
+          const latido = Math.floor(t * 3) % 2 === 0 ? 0 : -1;
+          rect(sx + 14, sy - 10 + latido, 2, 6, '#ffd166');
+          rect(sx + 16, sy - 10 + latido, 3, 2, '#ffd166');
+          rect(sx + 12, sy - 5 + latido, 4, 3, '#ffd166');
+          hotspot = { x: 0, y: 0, w: 0, h: 0 }; // Bloqueado hasta el 1:25
+        }
       }
     }
 
-    /* --- 3. CONTROL DE TIEMPO Y GUION (0:00 A 1:25 = 85 SEGUNDOS) --- */
-    let enMarcha = false;
-    let tiempoInicio = 0;
-    let finalizado = false;
-    const DURACION_TOTAL = 85; // 1 minuto 25 segundos
-
-    const guion = [
-      { t: 0,  cap: "CAP. 1: HOGAR NAVIDEÑO", tit: "🎄 NOCHEBUENA", txt: "AFUERA NIEVA, PERO JUNTO A LA CHIMENEA TODO ES CALIDEZ..." },
-      { t: 10, cap: "CAP. 1: HOGAR NAVIDEÑO", tit: "🎁 BAJO EL ÁRBOL", txt: "NOS ACERCAMOS AL ÁRBOL DE NAVIDAD... HAY UN PAQUETE DORADO BRILLANDO." },
-      { t: 20, cap: "CAP. 1: HOGAR NAVIDEÑO", tit: "✨ PISTA SECRETA", txt: "¡CONTIENE DOS BILLETES DE AVIÓN! ABROCHA EL CINTURÓN, AIDITA..." },
-      { t: 30, cap: "CAP. 2: RUMBO AL OESTE", tit: "✈️ DESPEGANDO", txt: "DEJAMOS ATRÁS LAS NUBES Y CRUZAMOS EL OCÉANO ATLÁNTICO..." },
-      { t: 48, cap: "CAP. 2: RUMBO AL OESTE", tit: "🌟 BAJO LAS ESTRELLAS", txt: "LA MÚSICA SUENA DE FONDO MIENTRAS NOS ACERCAMOS AL DESTINO..." },
-      { t: 65, cap: "CAP. 3: LLEGADA", tit: "🗽 ¡TIERRA A LA VISTA!", txt: "ESOS RASCACIELOS ILUMINADOS SOLO PUEDEN SER DE UN LUGAR..." },
-      { t: 76, cap: "CAP. 3: LLEGADA", tit: "🎶 ¡PREPÁRATE!", txt: "EL REGALO SE ABRIRÁ EN CUANTO ROMPA LA CANCIÓN..." }
-    ];
-
-    function iniciarAventura() {
-      if (enMarcha) return;
-      enMarcha = true;
-      tiempoInicio = performance.now();
-
-      // Reproducir canción desde el segundo 0:00
-      if (ytListo && player && typeof player.playVideo === 'function') {
-        player.seekTo(0, true);
-        player.unMute();
-        player.setVolume(100);
-        player.playVideo();
+    function dibujarAvion(ax, ay, t, turbo) {
+      const estela = turbo ? 9 : 4;
+      for (let i = 1; i <= estela; i++) {
+        rect(ax - 12 - i * 6, ay + 4 + (i % 2), 4, 2, turbo ? '#ffd166' : 'rgba(255,255,255,0.5)');
       }
-
-      document.getElementById('pantalla-inicio').classList.add('oculto');
-      document.getElementById('hud').classList.remove('oculto');
-      document.getElementById('caja-dialogo').classList.add('visible');
+      rect(ax - 12, ay, 28, 8, '#f8f9fa');
+      rect(ax + 16, ay + 2, 6, 5, '#f8f9fa');
+      rect(ax - 14, ay - 7, 6, 8, '#d90429');
+      rect(ax - 4, ay + 4, 14, 3, '#d90429');
+      for (let vx = ax - 6; vx <= ax + 10; vx += 4) rect(vx, ay + 2, 2, 2, '#00bbf9');
+      rect(ax - 2, ay + 6, 10, 4, '#cbd5e1');
+      if (Math.floor(t * 6) % 2 === 0) rect(ax + 2, ay + 9, 2, 2, '#d90429');
     }
 
-    function formatearTiempo(seg) {
-      const s = Math.min(Math.floor(seg), DURACION_TOTAL);
-      const min = Math.floor(s / 60);
-      const resto = s % 60;
-      return min + ":" + (resto < 10 ? "0" + resto : resto);
-    }
-
-    function buclePrincipal(ahora) {
-      const t = ahora / 1000;
+    /* --- 3. BUCLE PRINCIPAL Y CONTROL DE TOQUES --- */
+    function loop(now) {
+      const t = now / 1000;
       ctx.clearRect(0, 0, W, H);
 
-      if (!enMarcha) {
-        dibujarEscenaInicio(t);
-      } else {
-        // Sincronizar con el tiempo real de YouTube si está disponible, o con el reloj interno
-        let seg = (ahora - tiempoInicio) / 1000;
-        if (ytListo && player && typeof player.getCurrentTime === 'function') {
-          const ytTime = player.getCurrentTime();
-          if (ytTime > 0.5) seg = ytTime;
+      if (estado === 0) {
+        escena0(t);
+        for (let p of nieve) {
+          p.y += p.vy; p.x += p.vx;
+          if (p.y > H) { p.y = 0; p.x = Math.random() * W; }
+          rect(p.x, p.y, p.s, p.s, '#fff');
         }
-
-        // Actualizar barra y reloj
-        const pct = Math.min((seg / DURACION_TOTAL) * 100, 100);
-        document.getElementById('barra-tiempo').style.width = pct + '%';
-        document.getElementById('hud-reloj').innerText = formatearTiempo(seg) + " / 1:25";
-
-        // Actualizar textos del guion
-        for (let i = guion.length - 1; i >= 0; i--) {
-          if (seg >= guion[i].t) {
-            document.getElementById('hud-capitulo').innerText = guion[i].cap;
-            document.getElementById('dialogo-titulo').innerText = guion[i].tit;
-            document.getElementById('dialogo-texto').innerText = guion[i].txt;
-            break;
-          }
-        }
-
-        // Elegir escena visual según el segundo
-        if (seg < 30) {
-          dibujarHogarNavideno(seg, t);
-        } else if (seg < 65) {
-          dibujarVueloOceanico(seg, t);
-        } else {
-          dibujarNuevaYork(seg, t);
-        }
-
-        // Minuto 1:25 (85 segundos): Desbloquear los billetes
-        if (seg >= DURACION_TOTAL && !finalizado) {
-          finalizado = true;
-          document.getElementById('caja-dialogo').classList.add('oculto');
-          document.getElementById('hud').classList.add('oculto');
-          document.getElementById('tarjeta-final').classList.add('visible');
-          lanzarConfeti();
-        }
-
-        // Dibujar confeti si ya terminó
-        for (let c of confeti) {
-          c.vy += c.g;
-          c.x += c.vx;
-          c.y += c.vy;
-          rect(c.x, c.y, c.size, c.size, c.color);
-        }
+      } else if (estado === 1 || estado === 2) {
+        escenaSalon(t);
+      } else if (estado === 3 || estado === 4) {
+        escenaVuelo(t);
+      } else if (estado === 5 || estado === 6) {
+        escenaNuevaYork(t);
       }
 
-      requestAnimationFrame(buclePrincipal);
-    }
-    requestAnimationFrame(buclePrincipal);
+      // Confeti final
+      for (let c of confeti) {
+        c.vy += c.g; c.x += c.vx; c.y += c.vy;
+        rect(c.x, c.y, 2, 2, c.c);
+      }
 
-    const btnInicio = document.getElementById('pantalla-inicio');
-    btnInicio.addEventListener('click', iniciarAventura);
-    btnInicio.addEventListener('touchstart', iniciarAventura, { passive: true });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    function manejarToque(clientX, clientY) {
+      const px = clientX / PIX;
+      const py = clientY / PIX;
+
+      const dentro = (
+        px >= hotspot.x && px <= hotspot.x + hotspot.w &&
+        py >= hotspot.y && py <= hotspot.y + hotspot.h
+      );
+
+      if (!dentro) return;
+
+      if (estado === 0) {
+        estado = 1;
+        tiempoInicioMusica = performance.now();
+        if (ytListo && player && typeof player.playVideo === 'function') {
+          player.seekTo(0, true);
+          player.unMute();
+          player.setVolume(100);
+          player.playVideo();
+        }
+      } else if (estado === 1) {
+        estado = 2;
+      } else if (estado === 2) {
+        estado = 3;
+        avionX = 0;
+      } else if (estado === 3) {
+        estado = 4;
+      } else if (estado === 5 && segMusica() >= 85) {
+        estado = 6;
+        hotspot = { x: 0, y: 0, w: 0, h: 0 };
+        document.getElementById('tarjeta-final').classList.add('visible');
+        explosionConfeti();
+      }
+    }
+
+    canvas.addEventListener('click', (e) => manejarToque(e.clientX, e.clientY));
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        manejarToque(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
   </script>
 </body>
 </html>
