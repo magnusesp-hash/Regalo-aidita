@@ -135,7 +135,6 @@
     window.addEventListener('resize', ajustar);
     ajustar();
 
-    // Control fiable de audio para moviles (iOS / Android)
     var musicaSonando = false;
     function intentarReproducirAudio() {
       if (musicaSonando && !audio.paused) return;
@@ -255,10 +254,17 @@
     var zoomActual = 1;
     var coposCazados = 0;
     var copoDorado = { x: 155, y: 90, vy: 0.45 };
+
+    // Variables del minijuego del gato en las cajas de carton (estado 13)
+    var gatoCajasAciertos = 0;
+    var META_GATO_CAJAS = 5;
+    var cajaActiva = 1;
+    var ultimoCambioCaja = 0;
+
     var regalosSantaCazados = 0;
     var regaloParacaidas = { x: 155, y: 120, vy: 0.4 };
 
-    // Variables del minijuego Flappy Plane
+    // Variables del minijuego Flappy Plane (estado 21)
     var avionX = 0;
     var avionY = 180;
     var avionVy = 0;
@@ -287,6 +293,13 @@
         y: Math.floor(H * 0.22),
         vy: 0.42
       };
+    }
+
+    function cambiarCajaGato(ahora) {
+      var nueva = Math.floor(Math.random() * 3);
+      if (nueva === cajaActiva) nueva = (cajaActiva + 1) % 3;
+      cajaActiva = nueva;
+      ultimoCambioCaja = ahora || performance.now() / 1000;
     }
 
     function nuevoRegaloSanta() {
@@ -526,9 +539,9 @@
       }
     }
 
-    // --- ESCENAS 9 a 18: SALÓN NAVIDEÑO ---
+    // --- ESCENAS 9 a 19: SALÓN NAVIDEÑO (INCLUYE MINIJUEGO GATO EN CAJA EN ESTADO 13) ---
     function escenaSalon(t) {
-      var targetZoom = estado === 18 ? 1.5 : 1.0;
+      var targetZoom = estado === 19 ? 1.5 : 1.0;
       zoomActual += (targetZoom - zoomActual) * 0.08;
 
       var cx = Math.floor(W / 2);
@@ -552,9 +565,10 @@
         if (gx % 24 === 0) rect(gx + 4, gy + 2, 3, 3, '#d90429');
       }
 
-      rect(cx - 115, sueloY + 6, 230, 38, '#9b2226');
-      rect(cx - 111, sueloY + 8, 222, 34, '#1b4332');
-      rect(cx - 107, sueloY + 10, 214, 30, '#ae2012');
+      // Alfombra
+      rect(cx - 115, sueloY + 6, 230, 44, '#9b2226');
+      rect(cx - 111, sueloY + 8, 222, 40, '#1b4332');
+      rect(cx - 107, sueloY + 10, 214, 36, '#ae2012');
 
       var winX = cx - 142, winY = sueloY - 120;
       rect(winX - 3, winY - 4, 48, 64, '#5c2c16');
@@ -584,7 +598,7 @@
       rect(mesX + 18, mesY + 4, 4, 20, '#5c2c16');
       rect(mesX + 3, mesY - 2, 11, 2, '#e2e8f0');
       rect(mesX + 16, mesY - 7, 6, 7, '#f8f9fa');
-      if (estado >= 14) {
+      if (estado >= 15) {
         rect(mesX + 4, mesY - 4, 4, 2, '#e09f3e');
         rect(mesX + 9, mesY - 4, 4, 2, '#e09f3e');
         rect(mesX + 6, mesY - 6, 4, 2, '#f4a261');
@@ -594,7 +608,7 @@
       rect(malX, malY, 20, 14, '#9b2226');
       rect(malX + 2, malY + 2, 16, 10, '#ae2012');
       rect(malX + 7, malY - 3, 6, 3, '#5c2c16');
-      if (estado >= 16) rect(malX + 14, malY - 2, 5, 4, '#ffd166');
+      if (estado >= 17) rect(malX + 14, malY - 2, 5, 4, '#ffd166');
 
       var chimX = cx - 60, chimY = sueloY - 86;
       rect(chimX + 18, chimY - 46, 44, 30, '#ffd166');
@@ -626,23 +640,6 @@
       rect(chimX + 18, chimY + 38, 44, 48, '#111827');
       rect(chimX + 24, chimY + 76, 32, 8, '#4a2511');
 
-      // GATITO BRITISH SHORTHAIR GRIS EN LA ALFOMBRA
-      var catX = chimX + 14, catY = sueloY + 12;
-      rect(catX, catY, 16, 9, '#64748b');
-      rect(catX + 1, catY - 1, 14, 1, '#94a3b8');
-      rect(catX + 1, catY + 9, 3, 2, '#475569');
-      rect(catX + 12, catY + 9, 3, 2, '#475569');
-      rect(catX + 11, catY - 7, 11, 8, '#64748b');
-      rect(catX + 10, catY - 5, 13, 5, '#94a3b8');
-      rect(catX + 11, catY - 9, 3, 2, '#475569');
-      rect(catX + 19, catY - 9, 3, 2, '#475569');
-      rect(catX + 13, catY - 5, 2, 2, '#f59e0b');
-      rect(catX + 18, catY - 5, 2, 2, '#f59e0b');
-      rect(catX + 16, catY - 3, 2, 1, '#334155');
-      var cola = estado >= 10 ? Math.floor(Math.sin(t * 6) * 3) : 0;
-      rect(catX - 6, catY + 3 + cola, 7, 3, '#475569');
-      rect(catX - 5, catY + 3 + cola, 5, 2, '#64748b');
-
       if (estado === 9) {
         dibujarFlecha(chimX + 40, chimY + 56, t);
         setTarget(chimX + 40, chimY + 56, 62);
@@ -651,6 +648,85 @@
         rect(chimX + 24, chimY + 52 - llama, 32, 26 + llama, '#f77f00');
         rect(chimX + 29, chimY + 58 - llama * 0.6, 22, 20 + llama * 0.6, '#fcbf49');
         rect(chimX + 34, chimY + 66, 12, 12, '#fff3b0');
+      }
+
+      // GATITO BRITISH SHORTHAIR GRIS (en alfombra antes del minijuego, o acurrucado en su caja despues)
+      var catX = chimX + 14, catY = sueloY + 14;
+      if (estado < 13) {
+        rect(catX, catY, 16, 9, '#64748b');
+        rect(catX + 1, catY - 1, 14, 1, '#94a3b8');
+        rect(catX + 1, catY + 9, 3, 2, '#475569');
+        rect(catX + 12, catY + 9, 3, 2, '#475569');
+        rect(catX + 11, catY - 7, 11, 8, '#64748b');
+        rect(catX + 10, catY - 5, 13, 5, '#94a3b8');
+        rect(catX + 11, catY - 9, 3, 2, '#475569');
+        rect(catX + 19, catY - 9, 3, 2, '#475569');
+        rect(catX + 13, catY - 5, 2, 2, '#f59e0b');
+        rect(catX + 18, catY - 5, 2, 2, '#f59e0b');
+        rect(catX + 16, catY - 3, 2, 1, '#334155');
+        var cola = estado >= 10 ? Math.floor(Math.sin(t * 6) * 3) : 0;
+        rect(catX - 6, catY + 3 + cola, 7, 3, '#475569');
+        rect(catX - 5, catY + 3 + cola, 5, 2, '#64748b');
+      } else if (estado === 13) {
+        // --- MINIJUEGO: EL GATITO EN LAS 3 CAJAS DE CARTON ---
+        var intervalo = Math.max(0.85, 1.55 - gatoCajasAciertos * 0.14);
+        if (t - ultimoCambioCaja > intervalo) {
+          cambiarCajaGato(t);
+        }
+
+        // Indicador de aciertos arriba (5 huellitas/cuadrados dorados)
+        for (var gi = 0; gi < META_GATO_CAJAS; gi++) {
+          rect(cx - 38 + gi * 16, 14, 10, 10, gi < gatoCajasAciertos ? '#ffd166' : '#1e293b');
+          if (gi < gatoCajasAciertos) rect(cx - 36 + gi * 16, 16, 6, 6, '#fff3b0');
+        }
+
+        var posicionesCajas = [cx - 66, cx - 14, cx + 38];
+        for (var ci = 0; ci < 3; ci++) {
+          var bx = posicionesCajas[ci];
+          var by = sueloY + 20;
+
+          // Si el gato esta en esta caja, asoma su cabecita redonda British Shorthair
+          if (ci === cajaActiva) {
+            var asoma = Math.floor(Math.sin((t - ultimoCambioCaja) * Math.PI / intervalo) * 9);
+            if (asoma < 2) asoma = 2;
+            var gy = by - asoma;
+            // Orejitas y cabeza gris
+            rect(bx + 7, gy - 2, 3, 3, '#475569');
+            rect(bx + 18, gy - 2, 3, 3, '#475569');
+            rect(bx + 7, gy, 14, 10, '#64748b');
+            rect(bx + 6, gy + 2, 16, 6, '#94a3b8');
+            // Ojos ambar
+            rect(bx + 9, gy + 3, 2, 2, '#f59e0b');
+            rect(bx + 17, gy + 3, 2, 2, '#f59e0b');
+            // Hocico
+            rect(bx + 13, gy + 6, 2, 1, '#334155');
+
+            dibujarFlecha(bx + 14, gy - 4, t);
+            setTarget(bx + 14, by + 6, 42);
+          }
+
+          // Caja de carton frontal con solapas abiertas
+          rect(bx, by, 28, 18, '#c68b59');
+          rect(bx + 2, by + 2, 24, 14, '#d4a373');
+          // Solapas
+          rect(bx - 3, by, 4, 6, '#b07d4f');
+          rect(bx + 27, by, 4, 6, '#b07d4f');
+          rect(bx + 3, by - 2, 22, 2, '#8d5b32');
+          // Cinta adhesiva roja navidena
+          rect(bx + 12, by + 2, 4, 14, '#d90429');
+        }
+      } else {
+        // A partir del estado 14, el gatito se queda feliz durmiendo en su caja en la alfombra
+        var bxF = chimX + 12, byF = sueloY + 18;
+        rect(bxF + 6, byF - 5, 3, 3, '#475569');
+        rect(bxF + 16, byF - 5, 3, 3, '#475569');
+        rect(bxF + 6, byF - 3, 13, 6, '#64748b');
+        rect(bxF + 8, byF - 1, 2, 1, '#111');
+        rect(bxF + 15, byF - 1, 2, 1, '#111');
+        rect(bxF, byF, 25, 15, '#c68b59');
+        rect(bxF + 2, byF + 2, 21, 11, '#d4a373');
+        rect(bxF - 2, byF, 3, 5, '#b07d4f');
+        rect(bxF + 24, byF, 3, 5, '#b07d4f');
       }
 
       if (estado === 10) {
@@ -662,11 +738,12 @@
       } else if (estado === 12) {
         dibujarFlecha(catX + 10, catY - 12, t);
         setTarget(catX + 10, catY, 52);
-      } else if (estado === 13) {
+      } else if (estado === 14) {
         dibujarFlecha(mesX + 13, mesY - 12, t);
         setTarget(mesX + 13, mesY, 52);
       }
 
+      // Árbol
       rect(arbX - 7, sueloY - 18, 14, 18, '#3d1e10');
       var niveles = [
         { w: 82, h: 26, dy: 40 },
@@ -681,28 +758,28 @@
         rect(arbX - n.w / 2 + 4, sueloY - n.dy, n.w - 8, 5, '#2d6a4f');
       }
 
-      var trenOffset = estado >= 15 ? Math.sin(t * 2.5) * 26 : -20;
+      var trenOffset = estado >= 16 ? Math.sin(t * 2.5) * 26 : -20;
       var trenX = arbX + trenOffset, trenY = sueloY - 6;
       rect(trenX - 8, trenY, 16, 6, '#d90429');
       rect(trenX - 6, trenY - 4, 6, 4, '#ffd166');
       rect(trenX + 4, trenY - 5, 3, 5, '#111827');
 
-      if (estado === 14) {
+      if (estado === 15) {
         dibujarFlecha(trenX, trenY - 10, t);
         setTarget(trenX, trenY, 52);
-      } else if (estado === 15) {
+      } else if (estado === 16) {
         dibujarFlecha(malX + 10, malY - 8, t);
         setTarget(malX + 10, malY + 5, 52);
       }
 
       var estY2 = sueloY - 122;
-      var estrellaEncendida = estado >= 17;
+      var estrellaEncendida = estado >= 18;
       var colEstrella = estrellaEncendida ? (Math.floor(t * 5) % 2 === 0 ? '#ffd166' : '#fff3b0') : '#64748b';
       rect(arbX - 5, estY2, 10, 10, colEstrella);
       rect(arbX - 2, estY2 - 4, 4, 18, colEstrella);
       rect(arbX - 9, estY2 + 3, 18, 4, colEstrella);
 
-      if (estado === 16) {
+      if (estado === 17) {
         dibujarFlecha(arbX, estY2 - 8, t);
         setTarget(arbX, estY2 + 4, 58);
       }
@@ -728,7 +805,7 @@
         rect(arbX + 4, sueloY - 10, 14, 10, '#2b9348');
         rect(arbX + 10, sueloY - 10, 2, 10, '#d90429');
 
-        if (estado === 17) {
+        if (estado === 18) {
           var rx = arbX - 12, ry = sueloY - 20;
           rect(rx - 2, ry - 2, 24, 22, '#000');
           rect(rx, ry, 20, 18, '#ffd166');
@@ -736,7 +813,7 @@
           rect(rx, ry + 7, 20, 4, '#d90429');
           dibujarFlecha(rx + 10, ry - 4, t);
           setTarget(rx + 10, ry + 8, 60);
-        } else if (estado === 18) {
+        } else if (estado === 19) {
           var rx2 = arbX - 12, ry2 = sueloY - 13;
           rect(rx2, ry2, 20, 13, '#e09f3e');
           rect(rx2 - 7, ry2 + 4, 8, 5, '#ffd166');
@@ -754,7 +831,7 @@
       ctx.restore();
     }
 
-    // --- ESCENA 19: MINIJUEGO TRINEO DE SANTA ---
+    // --- ESCENA 20: MINIJUEGO TRINEO DE SANTA ---
     function escenaTrineoSanta(t) {
       rect(0, 0, W, H, '#070e20');
       for (var i = 0; i < 48; i++) {
@@ -803,22 +880,21 @@
       setTarget(gx, gy, 62);
     }
 
-    // --- ESCENAS 20 y 21: MINIJUEGO FLAPPY PLANE ATLÁNTICO ---
+    // --- ESCENAS 21 y 22: MINIJUEGO FLAPPY PLANE ATLÁNTICO ---
     function escenaVuelo(t) {
       rect(0, 0, W, H, '#050814');
 
-      // Aurora boreal
       for (var ax2 = 0; ax2 < W; ax2 += 6) {
         var ay2 = H * 0.14 + Math.sin(t * 2 + ax2 * 0.03) * 10;
         rect(ax2, ay2, 6, 16, 'rgba(56, 176, 0, 0.22)');
         rect(ax2, ay2 + 6, 6, 10, 'rgba(0, 187, 249, 0.18)');
       }
 
-      var vel = estado === 21 ? 190 : 75;
+      var vel = estado === 22 ? 190 : 75;
       for (var i = 0; i < 55; i++) {
         var sx = W - ((t * vel + i * 53) % W);
         var sy = (i * 37) % (H * 0.78);
-        rect(sx, sy, estado === 21 ? 6 : 2, 2, i % 3 === 0 ? '#ffd166' : '#fff');
+        rect(sx, sy, estado === 22 ? 6 : 2, 2, i % 3 === 0 ? '#ffd166' : '#fff');
       }
 
       var lx = Math.floor(W * 0.78), ly = Math.floor(H * 0.16);
@@ -833,8 +909,7 @@
 
       var ax = Math.floor(W * 0.24 + avionX);
 
-      if (estado === 20) {
-        // Fisica Flappy suave
+      if (estado === 21) {
         avionVy += 0.14;
         if (avionVy > 3.2) avionVy = 3.2;
         avionY += avionVy;
@@ -851,19 +926,16 @@
 
         if (invulnerableTimer > 0) invulnerableTimer--;
 
-        // Mover y dibujar columnas de nubes + estrella en el hueco
         for (var oi = obstaculosFlappy.length - 1; oi >= 0; oi--) {
           var ob = obstaculosFlappy[oi];
           ob.x -= 1.65;
 
-          // Nube superior (desde arriba hasta huecoY)
           if (ob.huecoY > 0) {
             rect(ob.x, 0, ob.w, ob.huecoY, '#1e293b');
             rect(ob.x + 3, 0, ob.w - 6, ob.huecoY - 4, '#334155');
             rect(ob.x - 3, ob.huecoY - 8, ob.w + 6, 8, '#64748b');
           }
 
-          // Nube inferior (desde huecoY + huecoH hasta marY)
           var infY = ob.huecoY + ob.huecoH;
           if (infY < marY) {
             rect(ob.x, infY, ob.w, marY - infY, '#1e293b');
@@ -871,7 +943,6 @@
             rect(ob.x - 3, infY, ob.w + 6, 8, '#64748b');
           }
 
-          // Estrella dorada en el centro del hueco
           var estX = Math.floor(ob.x + ob.w / 2);
           var estY = Math.floor(ob.huecoY + ob.huecoH / 2 + Math.sin(t * 6 + oi) * 4);
           if (!ob.estrellaCogida) {
@@ -880,18 +951,16 @@
             rect(estX - 2, estY - 9, 4, 18, pulso);
             rect(estX - 9, estY - 2, 18, 4, pulso);
 
-            // Comprobar si el avion recoge la estrella
             if (Math.abs(ax - estX) < 28 && Math.abs(avionY - estY) < 24) {
               ob.estrellaCogida = true;
               estrellasRecogidas++;
               lanzarChispas(estX, estY, '#ffd166', 25);
               if (estrellasRecogidas >= META_ESTRELLAS) {
-                estado = 21;
+                estado = 22;
               }
             }
           }
 
-          // Comprobar roce con nube (rebote amable sin game over)
           if (invulnerableTimer === 0 && ax + 18 > ob.x && ax - 14 < ob.x + ob.w) {
             if (avionY - 8 < ob.huecoY || avionY + 10 > infY) {
               invulnerableTimer = 35;
@@ -900,7 +969,6 @@
             }
           }
 
-          // Reciclar columna fuera por la izquierda
           if (ob.x + ob.w < -20) {
             obstaculosFlappy.splice(oi, 1);
             var maxX = 0;
@@ -911,7 +979,6 @@
           }
         }
 
-        // Marcador visual de estrellas arriba a la izquierda (sin texto)
         for (var bi = 0; bi < META_ESTRELLAS; bi++) {
           var bx = 12 + bi * 14;
           var by = 14;
@@ -920,22 +987,21 @@
           if (llena) rect(bx + 2, by + 2, 4, 4, '#fff3b0');
         }
 
-        // Flecha guia encima del avion al empezar
         if (estrellasRecogidas === 0) {
           dibujarFlecha(ax, avionY - 14, t);
         }
         setTarget(ax, avionY, 9999);
-      } else if (estado === 21) {
+      } else if (estado === 22) {
         avionX += 4.5;
         avionY += (H * 0.42 - avionY) * 0.08;
         if (ax > W + 50) {
-          estado = 22;
+          estado = 23;
         }
       }
 
       var parpadeo = invulnerableTimer > 0 && Math.floor(invulnerableTimer / 3) % 2 === 0;
       if (!parpadeo) {
-        dibujarAvionDetallado(ax, Math.floor(avionY), t, estado === 21 || estrellasRecogidas >= META_ESTRELLAS);
+        dibujarAvionDetallado(ax, Math.floor(avionY), t, estado === 22 || estrellasRecogidas >= META_ESTRELLAS);
       }
     }
 
@@ -959,7 +1025,7 @@
       if (Math.floor(t * 6) % 2 === 0) rect(ax + 6, ay + 17, 3, 3, '#d90429');
     }
 
-    // --- ESCENAS 22 a 27: PLAZA NAVIDEÑA DE NUEVA YORK ---
+    // --- ESCENAS 23 a 28: PLAZA NAVIDEÑA DE NUEVA YORK ---
     function escenaNuevaYork(t) {
       rect(0, 0, W, H, '#081021');
       for (var i = 0; i < 48; i++) {
@@ -983,7 +1049,7 @@
         { dx: 117,  w: 30, h: 98,  c: '#0f172a' }
       ];
 
-      var lucesCiudad = estado >= 23;
+      var lucesCiudad = estado >= 24;
       for (var ei = 0; ei < edificios.length; ei++) {
         var ed = edificios[ei];
         var ex = cx + ed.dx;
@@ -995,8 +1061,8 @@
           if (Math.floor(t * 4) % 2 === 0) rect(ex + 18, sueloY - ed.h - 53, 4, 4, '#d90429');
         }
         if (ed.nyc) {
-          rect(ex + 4, sueloY - 58, 28, 14, estado >= 24 ? '#d90429' : '#334155');
-          if (estado >= 24) {
+          rect(ex + 4, sueloY - 58, 28, 14, estado >= 25 ? '#d90429' : '#334155');
+          if (estado >= 25) {
             rect(ex + 6, sueloY - 56, 24, 10, '#ffd166');
           }
         }
@@ -1013,7 +1079,7 @@
       rect(libX, sueloY - 22, 14, 22, '#475569');
       rect(libX + 3, sueloY - 46, 8, 24, '#52b788');
       rect(libX + 10, sueloY - 56, 3, 12, '#52b788');
-      rect(libX + 9, sueloY - 60, 5, 5, estado >= 25 ? '#ffd166' : '#475569');
+      rect(libX + 9, sueloY - 60, 5, 5, estado >= 26 ? '#ffd166' : '#475569');
 
       rect(0, sueloY, W, H - sueloY, '#e2e8f0');
       rect(0, sueloY + 26, W, 14, '#1e293b');
@@ -1043,7 +1109,7 @@
       }
 
       var starY = sueloY - 114;
-      var arbolNYEncendido = estado >= 26;
+      var arbolNYEncendido = estado >= 27;
       var colStar = arbolNYEncendido ? (Math.floor(t * 6) % 2 === 0 ? '#ffd166' : '#ffffff') : '#64748b';
       rect(treeX - 6, starY, 12, 12, colStar);
       rect(treeX - 2, starY - 6, 4, 24, colStar);
@@ -1064,16 +1130,16 @@
         }
       }
 
-      if (estado === 22) {
+      if (estado === 23) {
         dibujarFlecha(cx + 93, sueloY - 160, t);
         setTarget(cx + 93, sueloY - 100, 75);
-      } else if (estado === 23) {
+      } else if (estado === 24) {
         dibujarFlecha(cx - 82, sueloY - 64, t);
         setTarget(cx - 82, sueloY - 52, 55);
-      } else if (estado === 24) {
+      } else if (estado === 25) {
         dibujarFlecha(libX + 11, sueloY - 64, t);
         setTarget(libX + 11, sueloY - 40, 58);
-      } else if (estado === 25) {
+      } else if (estado === 26) {
         dibujarFlecha(treeX, starY - 10, t);
         setTarget(treeX, starY + 4, 58);
       }
@@ -1089,9 +1155,9 @@
       var seg = segMusica();
       var listo = seg >= 85;
 
-      if (estado === 27 && tapaAbierta < 14) tapaAbierta += 1;
+      if (estado === 28 && tapaAbierta < 14) tapaAbierta += 1;
 
-      rect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, listo && estado === 26 ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000');
+      rect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, listo && estado === 27 ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000');
       rect(boxX, boxY, boxW, boxH, '#9b2226');
       rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4, '#d90429');
       rect(pedX - 4, boxY, 8, boxH, '#ffd166');
@@ -1105,7 +1171,7 @@
       rect(pedX + 2, lidY - 5, 8, 5, '#ffd166');
       rect(pedX - 2, lidY - 4, 4, 4, '#fff3b0');
 
-      if (estado === 26) {
+      if (estado === 27) {
         if (listo) {
           dibujarFlecha(pedX, lidY - 12, t);
           setTarget(pedX, boxY + 12, 70);
@@ -1125,17 +1191,17 @@
 
       if (estado <= 8) {
         escenaExterior(t);
-      } else if (estado >= 9 && estado <= 18) {
+      } else if (estado >= 9 && estado <= 19) {
         escenaSalon(t);
-      } else if (estado === 19) {
+      } else if (estado === 20) {
         escenaTrineoSanta(t);
-      } else if (estado === 20 || estado === 21) {
+      } else if (estado === 21 || estado === 22) {
         escenaVuelo(t);
-      } else if (estado >= 22) {
+      } else if (estado >= 23) {
         escenaNuevaYork(t);
       }
 
-      if (estado <= 8 || estado === 19 || estado >= 22) {
+      if (estado <= 8 || estado === 20 || estado >= 23) {
         for (var i = 0; i < nieve.length; i++) {
           var p = nieve[i];
           p.y += p.vy; p.x += p.vx;
@@ -1183,8 +1249,7 @@
       var px = ((clientX - rectCanvas.left) / rectCanvas.width) * W;
       var py = ((clientY - rectCanvas.top) / rectCanvas.height) * H;
 
-      // En el minijuego Flappy Plane (estado 20), cualquier toque eleva el avion
-      if (estado === 20) {
+      if (estado === 21) {
         avionVy = -3.1;
         lanzarChispas(Math.floor(W * 0.24) - 18, Math.floor(avionY) + 6, '#ffd166', 8);
         return;
@@ -1198,7 +1263,7 @@
 
       lanzarChispas(px, py, '#ffd166', 24);
 
-      if (estado === 4 || estado === 12) {
+      if (estado === 4) {
         lanzarCorazones(px, py);
         estado++;
       } else if (estado === 6) {
@@ -1212,24 +1277,37 @@
         } else {
           nuevoCopoDorado();
         }
-      } else if (estado < 18) {
+      } else if (estado === 12) {
+        lanzarCorazones(px, py);
+        estado = 13;
+        gatoCajasAciertos = 0;
+        cambiarCajaGato();
+      } else if (estado === 13) {
+        gatoCajasAciertos++;
+        lanzarCorazones(px, py);
+        if (gatoCajasAciertos >= META_GATO_CAJAS) {
+          estado = 14;
+        } else {
+          cambiarCajaGato();
+        }
+      } else if (estado < 19) {
         estado++;
-      } else if (estado === 18) {
-        estado = 19;
+      } else if (estado === 19) {
+        estado = 20;
         regalosSantaCazados = 0;
         nuevoRegaloSanta();
-      } else if (estado === 19) {
+      } else if (estado === 20) {
         regalosSantaCazados++;
         if (regalosSantaCazados >= 6) {
-          estado = 20;
+          estado = 21;
           iniciarFlappyAvion();
         } else {
           nuevoRegaloSanta();
         }
-      } else if (estado >= 22 && estado < 26) {
+      } else if (estado >= 23 && estado < 27) {
         estado++;
-      } else if (estado === 26 && segMusica() >= 85) {
-        estado = 27;
+      } else if (estado === 27 && segMusica() >= 85) {
+        estado = 28;
         setTarget(-999, -999, 0);
         setTimeout(function() {
           document.getElementById('tarjeta-final').classList.add('visible');
