@@ -32,6 +32,19 @@
       z-index: 1;
       touch-action: none;
     }
+    #btn-audio {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 15;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffd166;
+      border: 3px solid #ffd166;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
     .tarjeta-final {
       position: relative;
       z-index: 20;
@@ -81,6 +94,7 @@
 <body>
 
   <canvas id="juego"></canvas>
+  <button id="btn-audio" type="button">🔇</button>
 
   <div class="tarjeta-final" id="tarjeta-final">
     <div class="titulo-ny">🎄 ¡FELIZ NAVIDAD,<br>AIDITA! 🗽✈️</div>
@@ -93,16 +107,15 @@
     </a>
   </div>
 
-  <audio id="musica" src="cancion.mp3" preload="auto"></audio>
+  <audio id="musica" src="cancion.mp3" preload="auto" playsinline></audio>
 
   <script>
     var audio = document.getElementById('musica');
+    var btnAudio = document.getElementById('btn-audio');
     var canvas = document.getElementById('juego');
     var ctx = canvas.getContext('2d');
 
-    // Resolucion virtual adaptativa: garantiza minimo 320px de ancho virtual
-    // para que NINGUNA escena se corte en moviles verticales
-    var W = 320;
+    var W = 310;
     var H = 568;
 
     function ajustar() {
@@ -110,11 +123,9 @@
       var alto = window.innerHeight || document.documentElement.clientHeight || 640;
       var ratio = alto / ancho;
       if (ancho < alto) {
-        // Movil vertical: fijamos ancho minimo de 310px virtuales
         W = 310;
         H = Math.max(420, Math.round(W * ratio));
       } else {
-        // Horizontal / ordenador
         H = 310;
         W = Math.max(420, Math.round(H / ratio));
       }
@@ -123,6 +134,34 @@
     }
     window.addEventListener('resize', ajustar);
     ajustar();
+
+    // Control fiable de audio para moviles (iOS / Android)
+    var musicaSonando = false;
+    function intentarReproducirAudio() {
+      if (musicaSonando && !audio.paused) return;
+      audio.volume = 1.0;
+      var promesa = audio.play();
+      if (promesa !== undefined) {
+        promesa.then(function() {
+          musicaSonando = true;
+          btnAudio.textContent = '🔊';
+        }).catch(function() {
+          musicaSonando = false;
+          btnAudio.textContent = '🔇';
+        });
+      }
+    }
+
+    btnAudio.addEventListener('pointerdown', function(e) {
+      e.stopPropagation();
+      if (audio.paused) {
+        intentarReproducirAudio();
+      } else {
+        audio.pause();
+        musicaSonando = false;
+        btnAudio.textContent = '🔇';
+      }
+    });
 
     var nieve = [];
     for (var ni = 0; ni < 150; ni++) {
@@ -213,41 +252,33 @@
     }
 
     var estado = 0;
-    var musicaIniciada = false;
     var zoomActual = 1;
-    var avionX = 0;
-    var avionYOffset = 0;
     var coposCazados = 0;
     var copoDorado = { x: 155, y: 90, vy: 0.45 };
     var regalosSantaCazados = 0;
     var regaloParacaidas = { x: 155, y: 120, vy: 0.4 };
+
+    // Variables del minijuego Flappy Plane
+    var avionX = 0;
+    var avionY = 180;
+    var avionVy = 0;
     var estrellasRecogidas = 0;
-    var estrellaObjetivo = { x: 190, y: 180, activa: false };
+    var META_ESTRELLAS = 15;
+    var obstaculosFlappy = [];
+    var invulnerableTimer = 0;
+
     var tapaAbierta = 0;
     var ultimoFuego = 0;
-
-    // Objetivo tactil con centro y radio amplio para movil
     var target = { x: 155, y: 200, r: 9999 };
 
     function setTarget(tx, ty, tr) {
       target.x = tx;
       target.y = ty;
-      target.r = tr || 46;
+      target.r = tr || 48;
     }
 
     function segMusica() {
       return audio.currentTime || 0;
-    }
-
-    function iniciarAudioSiNoSuena() {
-      if (!musicaIniciada) {
-        musicaIniciada = true;
-        try {
-          audio.currentTime = 0;
-          audio.volume = 1.0;
-          audio.play();
-        } catch (e) {}
-      }
     }
 
     function nuevoCopoDorado() {
@@ -266,12 +297,30 @@
       };
     }
 
-    function generarNuevaEstrellaVuelo() {
-      estrellaObjetivo = {
-        x: Math.floor(W * (0.38 + Math.random() * 0.44)),
-        y: Math.floor(H * (0.24 + Math.random() * 0.42)),
-        activa: true
-      };
+    function iniciarFlappyAvion() {
+      avionX = 0;
+      avionY = H * 0.42;
+      avionVy = -2.2;
+      estrellasRecogidas = 0;
+      invulnerableTimer = 0;
+      obstaculosFlappy = [];
+      for (var i = 0; i < 3; i++) {
+        crearColumnaFlappy(W + 90 + i * 165);
+      }
+    }
+
+    function crearColumnaFlappy(posX) {
+      var marY = Math.floor(H * 0.82);
+      var margenSup = Math.floor(H * 0.16);
+      var huecoAlto = 92;
+      var huecoY = margenSup + Math.floor(Math.random() * (marY - margenSup - huecoAlto - 24));
+      obstaculosFlappy.push({
+        x: posX,
+        w: 36,
+        huecoY: huecoY,
+        huecoH: huecoAlto,
+        estrellaCogida: false
+      });
     }
 
     function dibujarPinoDetallado(px, py, escala, iluminado, t) {
@@ -336,14 +385,12 @@
 
       var cx = Math.floor(W / 2);
 
-      // Valla de madera nevada ajustada al ancho
       for (var vx = cx - 144; vx <= cx + 144; vx += 18) {
         rect(vx, sueloY + 14, 4, 16, '#5c2c16');
         rect(vx, sueloY + 12, 4, 2, '#fff');
       }
       rect(cx - 144, sueloY + 18, 292, 3, '#7f4f24');
 
-      // Pinos encuadrados dentro de 310px
       var pinoIzqX = cx - 102;
       var pinoDerX = cx + 106;
       dibujarPinoDetallado(pinoIzqX, sueloY + 4, 1.3, estado >= 6, t);
@@ -505,12 +552,10 @@
         if (gx % 24 === 0) rect(gx + 4, gy + 2, 3, 3, '#d90429');
       }
 
-      // Alfombra
       rect(cx - 115, sueloY + 6, 230, 38, '#9b2226');
       rect(cx - 111, sueloY + 8, 222, 34, '#1b4332');
       rect(cx - 107, sueloY + 10, 214, 30, '#ae2012');
 
-      // Ventana encuadrada a cx - 142
       var winX = cx - 142, winY = sueloY - 120;
       rect(winX - 3, winY - 4, 48, 64, '#5c2c16');
       rect(winX, winY, 42, 56, '#081021');
@@ -520,7 +565,6 @@
       rect(winX + 20, winY, 2, 56, '#5c2c16');
       rect(winX, winY + 27, 42, 2, '#5c2c16');
 
-      // Estanteria con libros y velas
       var estX = cx - 92, estY = sueloY - 112;
       rect(estX, estY, 34, 4, '#5c2c16');
       rect(estX + 3, estY - 10, 4, 10, '#d90429');
@@ -534,7 +578,6 @@
         rect(estX + 29, estY - 12, 2, 3, fl);
       }
 
-      // Mesita con galletas y leche
       var mesX = cx - 96, mesY = sueloY - 24;
       rect(mesX, mesY, 26, 4, '#7f4f24');
       rect(mesX + 4, mesY + 4, 4, 20, '#5c2c16');
@@ -547,20 +590,17 @@
         rect(mesX + 6, mesY - 6, 4, 2, '#f4a261');
       }
 
-      // Maleta roja
       var malX = cx + 10, malY = sueloY - 14;
       rect(malX, malY, 20, 14, '#9b2226');
       rect(malX + 2, malY + 2, 16, 10, '#ae2012');
       rect(malX + 7, malY - 3, 6, 3, '#5c2c16');
       if (estado >= 16) rect(malX + 14, malY - 2, 5, 4, '#ffd166');
 
-      // Cuadro navideño
       var chimX = cx - 60, chimY = sueloY - 86;
       rect(chimX + 18, chimY - 46, 44, 30, '#ffd166');
       rect(chimX + 21, chimY - 43, 38, 24, '#1d3557');
       rect(chimX + 21, chimY - 25, 38, 6, '#f8f9fa');
 
-      // Chimenea
       rect(chimX, chimY, 80, 86, '#7f1d1d');
       for (var by = chimY + 4; by < sueloY; by += 10) {
         for (var bx = chimX + 4; bx < chimX + 72; bx += 16) {
@@ -573,7 +613,6 @@
         rect(gx2, chimY + 4, 4, 4, '#d90429');
       }
 
-      // Calcetines
       rect(chimX + 10, chimY + 8, 9, 14, '#d90429');
       rect(chimX + 10, chimY + 8, 9, 3, '#fff');
       rect(chimX + 60, chimY + 8, 9, 14, '#2b9348');
@@ -628,7 +667,6 @@
         setTarget(mesX + 13, mesY, 52);
       }
 
-      // Árbol
       rect(arbX - 7, sueloY - 18, 14, 18, '#3d1e10');
       var niveles = [
         { w: 82, h: 26, dy: 40 },
@@ -643,7 +681,6 @@
         rect(arbX - n.w / 2 + 4, sueloY - n.dy, n.w - 8, 5, '#2d6a4f');
       }
 
-      // Trenecito
       var trenOffset = estado >= 15 ? Math.sin(t * 2.5) * 26 : -20;
       var trenX = arbX + trenOffset, trenY = sueloY - 6;
       rect(trenX - 8, trenY, 16, 6, '#d90429');
@@ -766,67 +803,144 @@
       setTarget(gx, gy, 62);
     }
 
-    // --- ESCENAS 20 y 21: VUELO ATLÁNTICO ---
+    // --- ESCENAS 20 y 21: MINIJUEGO FLAPPY PLANE ATLÁNTICO ---
     function escenaVuelo(t) {
       rect(0, 0, W, H, '#050814');
 
+      // Aurora boreal
       for (var ax2 = 0; ax2 < W; ax2 += 6) {
         var ay2 = H * 0.14 + Math.sin(t * 2 + ax2 * 0.03) * 10;
         rect(ax2, ay2, 6, 16, 'rgba(56, 176, 0, 0.22)');
         rect(ax2, ay2 + 6, 6, 10, 'rgba(0, 187, 249, 0.18)');
       }
 
-      var vel = estado === 21 ? 175 : 42 + estrellasRecogidas * 9;
+      var vel = estado === 21 ? 190 : 75;
       for (var i = 0; i < 55; i++) {
         var sx = W - ((t * vel + i * 53) % W);
-        var sy = (i * 37) % (H * 0.72);
+        var sy = (i * 37) % (H * 0.78);
         rect(sx, sy, estado === 21 ? 6 : 2, 2, i % 3 === 0 ? '#ffd166' : '#fff');
       }
 
-      var lx = Math.floor(W * 0.78), ly = Math.floor(H * 0.18);
-      rect(lx, ly, 26, 26, '#fff3b0');
+      var lx = Math.floor(W * 0.78), ly = Math.floor(H * 0.16);
+      rect(lx, ly, 24, 24, '#fff3b0');
 
-      for (var j = 0; j < 7; j++) {
-        var nx = W - ((t * (vel * 1.4) + j * 95) % (W + 100));
-        var ny = H * 0.58 + (j % 3) * 18;
-        rect(nx, ny, 56, 12, '#1e293b');
-        rect(nx + 8, ny - 6, 38, 8, '#334155');
-        rect(nx + 16, ny - 10, 22, 6, '#475569');
-      }
-
-      var marY = Math.floor(H * 0.80);
+      var marY = Math.floor(H * 0.82);
       rect(0, marY, W, H - marY, '#03045e');
       for (var x = 0; x < W; x += 22) {
         var ola = Math.sin(t * 5 + x) * 2;
         rect(x, marY + ola, 14, 3, '#0077b6');
       }
 
-      if (estado === 21) avionX += 4.2;
       var ax = Math.floor(W * 0.24 + avionX);
-      var targetAy = estado === 20 && estrellaObjetivo.activa ? estrellaObjetivo.y : H * 0.44;
-      avionYOffset += (targetAy - avionYOffset) * 0.06;
-      var ay = Math.floor(avionYOffset + Math.sin(t * 4) * 3);
 
-      dibujarAvionDetallado(ax, ay, t, estado === 21 || estrellasRecogidas >= 12);
+      if (estado === 20) {
+        // Fisica Flappy suave
+        avionVy += 0.14;
+        if (avionVy > 3.2) avionVy = 3.2;
+        avionY += avionVy;
 
-      if (estado === 20 && estrellaObjetivo.activa) {
-        var ex = estrellaObjetivo.x;
-        var ey = Math.floor(estrellaObjetivo.y + Math.sin(t * 5) * 4);
-        var pulso = Math.floor(t * 6) % 2 === 0 ? '#ffd166' : '#fff3b0';
+        if (avionY < 26) {
+          avionY = 26;
+          avionVy = 0.5;
+        }
+        if (avionY > marY - 16) {
+          avionY = marY - 16;
+          avionVy = -2.6;
+          lanzarChispas(ax, avionY, '#00bbf9', 12);
+        }
 
-        rect(ex - 6, ey - 6, 12, 12, pulso);
-        rect(ex - 2, ey - 10, 4, 20, pulso);
-        rect(ex - 10, ey - 2, 20, 4, pulso);
+        if (invulnerableTimer > 0) invulnerableTimer--;
 
-        dibujarFlecha(ex, ey - 10, t);
-        setTarget(ex, ey, 62);
-      } else if (estado === 21 && ax > W + 45) {
-        estado = 22;
+        // Mover y dibujar columnas de nubes + estrella en el hueco
+        for (var oi = obstaculosFlappy.length - 1; oi >= 0; oi--) {
+          var ob = obstaculosFlappy[oi];
+          ob.x -= 1.65;
+
+          // Nube superior (desde arriba hasta huecoY)
+          if (ob.huecoY > 0) {
+            rect(ob.x, 0, ob.w, ob.huecoY, '#1e293b');
+            rect(ob.x + 3, 0, ob.w - 6, ob.huecoY - 4, '#334155');
+            rect(ob.x - 3, ob.huecoY - 8, ob.w + 6, 8, '#64748b');
+          }
+
+          // Nube inferior (desde huecoY + huecoH hasta marY)
+          var infY = ob.huecoY + ob.huecoH;
+          if (infY < marY) {
+            rect(ob.x, infY, ob.w, marY - infY, '#1e293b');
+            rect(ob.x + 3, infY + 4, ob.w - 6, marY - infY - 4, '#334155');
+            rect(ob.x - 3, infY, ob.w + 6, 8, '#64748b');
+          }
+
+          // Estrella dorada en el centro del hueco
+          var estX = Math.floor(ob.x + ob.w / 2);
+          var estY = Math.floor(ob.huecoY + ob.huecoH / 2 + Math.sin(t * 6 + oi) * 4);
+          if (!ob.estrellaCogida) {
+            var pulso = Math.floor(t * 6) % 2 === 0 ? '#ffd166' : '#fff3b0';
+            rect(estX - 5, estY - 5, 10, 10, pulso);
+            rect(estX - 2, estY - 9, 4, 18, pulso);
+            rect(estX - 9, estY - 2, 18, 4, pulso);
+
+            // Comprobar si el avion recoge la estrella
+            if (Math.abs(ax - estX) < 28 && Math.abs(avionY - estY) < 24) {
+              ob.estrellaCogida = true;
+              estrellasRecogidas++;
+              lanzarChispas(estX, estY, '#ffd166', 25);
+              if (estrellasRecogidas >= META_ESTRELLAS) {
+                estado = 21;
+              }
+            }
+          }
+
+          // Comprobar roce con nube (rebote amable sin game over)
+          if (invulnerableTimer === 0 && ax + 18 > ob.x && ax - 14 < ob.x + ob.w) {
+            if (avionY - 8 < ob.huecoY || avionY + 10 > infY) {
+              invulnerableTimer = 35;
+              avionVy = avionY - 8 < ob.huecoY ? 2.2 : -2.6;
+              lanzarChispas(ax, avionY, '#ff4d6d', 18);
+            }
+          }
+
+          // Reciclar columna fuera por la izquierda
+          if (ob.x + ob.w < -20) {
+            obstaculosFlappy.splice(oi, 1);
+            var maxX = 0;
+            for (var mi = 0; mi < obstaculosFlappy.length; mi++) {
+              if (obstaculosFlappy[mi].x > maxX) maxX = obstaculosFlappy[mi].x;
+            }
+            crearColumnaFlappy(Math.max(W + 40, maxX + 165));
+          }
+        }
+
+        // Marcador visual de estrellas arriba a la izquierda (sin texto)
+        for (var bi = 0; bi < META_ESTRELLAS; bi++) {
+          var bx = 12 + bi * 14;
+          var by = 14;
+          var llena = bi < estrellasRecogidas;
+          rect(bx, by, 8, 8, llena ? '#ffd166' : '#1e293b');
+          if (llena) rect(bx + 2, by + 2, 4, 4, '#fff3b0');
+        }
+
+        // Flecha guia encima del avion al empezar
+        if (estrellasRecogidas === 0) {
+          dibujarFlecha(ax, avionY - 14, t);
+        }
+        setTarget(ax, avionY, 9999);
+      } else if (estado === 21) {
+        avionX += 4.5;
+        avionY += (H * 0.42 - avionY) * 0.08;
+        if (ax > W + 50) {
+          estado = 22;
+        }
+      }
+
+      var parpadeo = invulnerableTimer > 0 && Math.floor(invulnerableTimer / 3) % 2 === 0;
+      if (!parpadeo) {
+        dibujarAvionDetallado(ax, Math.floor(avionY), t, estado === 21 || estrellasRecogidas >= META_ESTRELLAS);
       }
     }
 
     function dibujarAvionDetallado(ax, ay, t, turbo) {
-      var largo = turbo ? 15 : 6;
+      var largo = turbo ? 16 : 6;
       for (var i = 1; i <= largo; i++) {
         var col = turbo ? (i % 2 === 0 ? '#ffd166' : '#f77f00') : 'rgba(255,255,255,0.45)';
         rect(ax - 22 - i * 8, ay + 6 + (i % 2) * 2, 6, turbo ? 4 : 2, col);
@@ -860,7 +974,6 @@
       var sueloY = Math.floor(H * 0.74);
       var cx = Math.floor(W / 2);
 
-      // Edificios encuadrados dentro de 310px
       var edificios = [
         { dx: -135, w: 30, h: 105, c: '#1e293b' },
         { dx: -100, w: 36, h: 140, c: '#0f172a', nyc: true },
@@ -896,14 +1009,12 @@
         }
       }
 
-      // Estatua de la Libertad dentro del encuadre izquierdo
       var libX = cx - 146;
       rect(libX, sueloY - 22, 14, 22, '#475569');
       rect(libX + 3, sueloY - 46, 8, 24, '#52b788');
       rect(libX + 10, sueloY - 56, 3, 12, '#52b788');
       rect(libX + 9, sueloY - 60, 5, 5, estado >= 25 ? '#ffd166' : '#475569');
 
-      // Plaza, pista de hielo y taxi amarillo
       rect(0, sueloY, W, H - sueloY, '#e2e8f0');
       rect(0, sueloY + 26, W, 14, '#1e293b');
       var taxiX = ((t * 48) % (W + 60)) - 30;
@@ -916,7 +1027,6 @@
       rect(cx - 115, sueloY + 4, 230, 20, '#bae6fd');
       rect(cx - 117, sueloY + 2, 234, 3, '#ffd166');
 
-      // Gran árbol de Rockefeller Center
       var treeX = cx - 42;
       rect(treeX - 8, sueloY - 16, 16, 16, '#3d1e10');
       var capasNY = [
@@ -968,7 +1078,6 @@
         setTarget(treeX, starY + 4, 58);
       }
 
-      // Cofre monumental en pedestal
       var pedX = cx + 38, pedY = sueloY - 12;
       rect(pedX - 26, pedY, 52, 12, '#334155');
       rect(pedX - 28, pedY - 3, 56, 3, '#ffd166');
@@ -1068,11 +1177,18 @@
     requestAnimationFrame(loop);
 
     function manejarToque(clientX, clientY) {
-      iniciarAudioSiNoSuena();
+      intentarReproducirAudio();
 
       var rectCanvas = canvas.getBoundingClientRect();
       var px = ((clientX - rectCanvas.left) / rectCanvas.width) * W;
       var py = ((clientY - rectCanvas.top) / rectCanvas.height) * H;
+
+      // En el minijuego Flappy Plane (estado 20), cualquier toque eleva el avion
+      if (estado === 20) {
+        avionVy = -3.1;
+        lanzarChispas(Math.floor(W * 0.24) - 18, Math.floor(avionY) + 6, '#ffd166', 8);
+        return;
+      }
 
       var dx = px - target.x;
       var dy = py - target.y;
@@ -1106,20 +1222,9 @@
         regalosSantaCazados++;
         if (regalosSantaCazados >= 6) {
           estado = 20;
-          avionX = 0;
-          avionYOffset = H * 0.44;
-          estrellasRecogidas = 0;
-          generarNuevaEstrellaVuelo();
+          iniciarFlappyAvion();
         } else {
           nuevoRegaloSanta();
-        }
-      } else if (estado === 20) {
-        estrellasRecogidas++;
-        if (estrellasRecogidas >= 12) {
-          estrellaObjetivo.activa = false;
-          estado = 21;
-        } else {
-          generarNuevaEstrellaVuelo();
         }
       } else if (estado >= 22 && estado < 26) {
         estado++;
