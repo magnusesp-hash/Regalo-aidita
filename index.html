@@ -255,7 +255,7 @@
     var coposCazados = 0;
     var copoDorado = { x: 155, y: 90, vy: 0.45 };
 
-    // Variables del minijuego del gato en las cajas de carton (estado 13)
+    // Minijuego gato en las cajas de carton (estado 13)
     var gatoCajasAciertos = 0;
     var META_GATO_CAJAS = 5;
     var cajaActiva = 1;
@@ -264,7 +264,7 @@
     var regalosSantaCazados = 0;
     var regaloParacaidas = { x: 155, y: 120, vy: 0.4 };
 
-    // Variables del minijuego Flappy Plane (estado 21)
+    // Minijuego Flappy Plane (estado 21)
     var avionX = 0;
     var avionY = 180;
     var avionVy = 0;
@@ -272,6 +272,11 @@
     var META_ESTRELLAS = 15;
     var obstaculosFlappy = [];
     var invulnerableTimer = 0;
+
+    // Minijuego final en Nueva York: 6 orbes de Times Square (estado 28)
+    var orbesNYCogidos = 0;
+    var META_ORBES_NY = 6;
+    var orbeNY = { x: 155, y: 90, vy: 0.42 };
 
     var tapaAbierta = 0;
     var ultimoFuego = 0;
@@ -307,6 +312,14 @@
         x: Math.floor(W * (0.25 + Math.random() * 0.5)),
         y: Math.floor(H * 0.30),
         vy: 0.38
+      };
+    }
+
+    function nuevoOrbeNY() {
+      orbeNY = {
+        x: Math.floor(W * (0.22 + Math.random() * 0.56)),
+        y: Math.floor(H * 0.16),
+        vy: 0.44
       };
     }
 
@@ -539,7 +552,7 @@
       }
     }
 
-    // --- ESCENAS 9 a 19: SALÓN NAVIDEÑO (INCLUYE MINIJUEGO GATO EN CAJA EN ESTADO 13) ---
+    // --- ESCENAS 9 a 19: SALÓN NAVIDEÑO ---
     function escenaSalon(t) {
       var targetZoom = estado === 19 ? 1.5 : 1.0;
       zoomActual += (targetZoom - zoomActual) * 0.08;
@@ -565,7 +578,6 @@
         if (gx % 24 === 0) rect(gx + 4, gy + 2, 3, 3, '#d90429');
       }
 
-      // Alfombra
       rect(cx - 115, sueloY + 6, 230, 44, '#9b2226');
       rect(cx - 111, sueloY + 8, 222, 40, '#1b4332');
       rect(cx - 107, sueloY + 10, 214, 36, '#ae2012');
@@ -650,7 +662,6 @@
         rect(chimX + 34, chimY + 66, 12, 12, '#fff3b0');
       }
 
-      // GATITO BRITISH SHORTHAIR GRIS (en alfombra antes del minijuego, o acurrucado en su caja despues)
       var catX = chimX + 14, catY = sueloY + 14;
       if (estado < 13) {
         rect(catX, catY, 16, 9, '#64748b');
@@ -668,13 +679,11 @@
         rect(catX - 6, catY + 3 + cola, 7, 3, '#475569');
         rect(catX - 5, catY + 3 + cola, 5, 2, '#64748b');
       } else if (estado === 13) {
-        // --- MINIJUEGO: EL GATITO EN LAS 3 CAJAS DE CARTON ---
         var intervalo = Math.max(0.85, 1.55 - gatoCajasAciertos * 0.14);
         if (t - ultimoCambioCaja > intervalo) {
           cambiarCajaGato(t);
         }
 
-        // Indicador de aciertos arriba (5 huellitas/cuadrados dorados)
         for (var gi = 0; gi < META_GATO_CAJAS; gi++) {
           rect(cx - 38 + gi * 16, 14, 10, 10, gi < gatoCajasAciertos ? '#ffd166' : '#1e293b');
           if (gi < gatoCajasAciertos) rect(cx - 36 + gi * 16, 16, 6, 6, '#fff3b0');
@@ -685,38 +694,30 @@
           var bx = posicionesCajas[ci];
           var by = sueloY + 20;
 
-          // Si el gato esta en esta caja, asoma su cabecita redonda British Shorthair
           if (ci === cajaActiva) {
             var asoma = Math.floor(Math.sin((t - ultimoCambioCaja) * Math.PI / intervalo) * 9);
             if (asoma < 2) asoma = 2;
             var gy = by - asoma;
-            // Orejitas y cabeza gris
             rect(bx + 7, gy - 2, 3, 3, '#475569');
             rect(bx + 18, gy - 2, 3, 3, '#475569');
             rect(bx + 7, gy, 14, 10, '#64748b');
             rect(bx + 6, gy + 2, 16, 6, '#94a3b8');
-            // Ojos ambar
             rect(bx + 9, gy + 3, 2, 2, '#f59e0b');
             rect(bx + 17, gy + 3, 2, 2, '#f59e0b');
-            // Hocico
             rect(bx + 13, gy + 6, 2, 1, '#334155');
 
             dibujarFlecha(bx + 14, gy - 4, t);
             setTarget(bx + 14, by + 6, 42);
           }
 
-          // Caja de carton frontal con solapas abiertas
           rect(bx, by, 28, 18, '#c68b59');
           rect(bx + 2, by + 2, 24, 14, '#d4a373');
-          // Solapas
           rect(bx - 3, by, 4, 6, '#b07d4f');
           rect(bx + 27, by, 4, 6, '#b07d4f');
           rect(bx + 3, by - 2, 22, 2, '#8d5b32');
-          // Cinta adhesiva roja navidena
           rect(bx + 12, by + 2, 4, 14, '#d90429');
         }
       } else {
-        // A partir del estado 14, el gatito se queda feliz durmiendo en su caja en la alfombra
         var bxF = chimX + 12, byF = sueloY + 18;
         rect(bxF + 6, byF - 5, 3, 3, '#475569');
         rect(bxF + 16, byF - 5, 3, 3, '#475569');
@@ -743,7 +744,6 @@
         setTarget(mesX + 13, mesY, 52);
       }
 
-      // Árbol
       rect(arbX - 7, sueloY - 18, 14, 18, '#3d1e10');
       var niveles = [
         { w: 82, h: 26, dy: 40 },
@@ -1025,7 +1025,7 @@
       if (Math.floor(t * 6) % 2 === 0) rect(ax + 6, ay + 17, 3, 3, '#d90429');
     }
 
-    // --- ESCENAS 23 a 28: PLAZA NAVIDEÑA DE NUEVA YORK ---
+    // --- ESCENAS 23 a 30: GRAN PLAZA DE NUEVA YORK CON PATINADORES, NEONES Y MINIJUEGO FINAL ---
     function escenaNuevaYork(t) {
       rect(0, 0, W, H, '#081021');
       for (var i = 0; i < 48; i++) {
@@ -1040,11 +1040,12 @@
       var sueloY = Math.floor(H * 0.74);
       var cx = Math.floor(W / 2);
 
+      // Edificios de Manhattan + neones estilo Times Square
       var edificios = [
         { dx: -135, w: 30, h: 105, c: '#1e293b' },
-        { dx: -100, w: 36, h: 140, c: '#0f172a', nyc: true },
+        { dx: -100, w: 36, h: 140, c: '#0f172a', timesSquare: true },
         { dx: -60,  w: 30, h: 95,  c: '#1e293b' },
-        { dx: 35,   w: 34, h: 125, c: '#0f172a' },
+        { dx: 35,   w: 34, h: 125, c: '#0f172a', broadway: true },
         { dx: 73,   w: 40, h: 155, c: '#1e293b', empire: true },
         { dx: 117,  w: 30, h: 98,  c: '#0f172a' }
       ];
@@ -1054,18 +1055,14 @@
         var ed = edificios[ei];
         var ex = cx + ed.dx;
         rect(ex, sueloY - ed.h, ed.w, ed.h, ed.c);
+
         if (ed.empire) {
           rect(ex + 6, sueloY - ed.h - 20, 28, 20, '#3b4d6b');
           rect(ex + 13, sueloY - ed.h - 32, 14, 12, '#475569');
           rect(ex + 19, sueloY - ed.h - 50, 2, 18, '#ffd166');
           if (Math.floor(t * 4) % 2 === 0) rect(ex + 18, sueloY - ed.h - 53, 4, 4, '#d90429');
         }
-        if (ed.nyc) {
-          rect(ex + 4, sueloY - 58, 28, 14, estado >= 25 ? '#d90429' : '#334155');
-          if (estado >= 25) {
-            rect(ex + 6, sueloY - 56, 24, 10, '#ffd166');
-          }
-        }
+
         if (lucesCiudad) {
           for (var wy = sueloY - ed.h + 8; wy < sueloY - 12; wy += 10) {
             for (var wx = ex + 4; wx < ex + ed.w - 5; wx += 8) {
@@ -1073,26 +1070,89 @@
             }
           }
         }
+
+        // Neones animados de Times Square y Broadway
+        if (ed.timesSquare) {
+          var neonCol = lucesCiudad ? (Math.floor(t * 4) % 2 === 0 ? '#ff006e' : '#00bbf9') : '#334155';
+          rect(ex + 4, sueloY - 64, 28, 16, neonCol);
+          if (lucesCiudad) {
+            rect(ex + 6, sueloY - 62, 24, 12, '#ffd166');
+            // Corazoncito rojo pixelado en pantalla gigante
+            rect(ex + 13, sueloY - 59, 4, 3, '#d90429');
+            rect(ex + 19, sueloY - 59, 4, 3, '#d90429');
+            rect(ex + 12, sueloY - 57, 12, 3, '#d90429');
+            rect(ex + 15, sueloY - 54, 6, 2, '#d90429');
+          }
+        }
+
+        if (ed.broadway && lucesCiudad) {
+          var bCol = Math.floor(t * 5) % 2 === 0 ? '#38b000' : '#ff9f1c';
+          rect(ex + 4, sueloY - 82, 26, 12, bCol);
+          rect(ex + 6, sueloY - 80, 22, 8, '#111827');
+          rect(ex + 8, sueloY - 77, 18, 2, '#fff');
+        }
       }
 
+      // Estatua de la Libertad
       var libX = cx - 146;
       rect(libX, sueloY - 22, 14, 22, '#475569');
       rect(libX + 3, sueloY - 46, 8, 24, '#52b788');
       rect(libX + 10, sueloY - 56, 3, 12, '#52b788');
-      rect(libX + 9, sueloY - 60, 5, 5, estado >= 26 ? '#ffd166' : '#475569');
+      rect(libX + 9, sueloY - 60, 5, 5, estado >= 27 ? '#ffd166' : '#475569');
 
+      // Carrito típico de Hot Dogs de NYC (junto al arbol)
+      var cartX = cx - 110, cartY = sueloY - 14;
+      rect(cartX, cartY, 22, 14, '#e2e8f0');
+      rect(cartX + 2, cartY + 3, 18, 5, '#0077b6');
+      rect(cartX + 4, cartY + 14, 4, 4, '#111');
+      rect(cartX + 14, cartY + 14, 4, 4, '#111');
+      // Sombrilla rayada rojo y blanco
+      rect(cartX + 10, cartY - 14, 2, 14, '#64748b');
+      rect(cartX - 2, cartY - 18, 26, 5, estado >= 25 ? '#d90429' : '#475569');
+      if (estado >= 25) {
+        rect(cartX + 2, cartY - 18, 4, 5, '#fff');
+        rect(cartX + 10, cartY - 18, 4, 5, '#fff');
+        rect(cartX + 18, cartY - 18, 4, 5, '#fff');
+        // Humito calentito del carrito
+        var hy = cartY - 22 - ((t * 14) % 16);
+        rect(cartX + 5, hy, 3, 3, 'rgba(255,255,255,0.65)');
+      }
+
+      // Plaza, calle y taxi amarillo
       rect(0, sueloY, W, H - sueloY, '#e2e8f0');
-      rect(0, sueloY + 26, W, 14, '#1e293b');
-      var taxiX = ((t * 48) % (W + 60)) - 30;
-      rect(taxiX, sueloY + 24, 22, 7, '#ffd166');
-      rect(taxiX + 4, sueloY + 20, 12, 4, '#ffd166');
-      rect(taxiX + 8, sueloY + 18, 4, 2, '#fff');
-      rect(taxiX + 3, sueloY + 31, 4, 3, '#000');
-      rect(taxiX + 15, sueloY + 31, 4, 3, '#000');
+      rect(0, sueloY + 28, W, 14, '#1e293b');
+      var taxiX = ((t * 52) % (W + 60)) - 30;
+      rect(taxiX, sueloY + 26, 22, 7, '#ffd166');
+      rect(taxiX + 4, sueloY + 22, 12, 4, '#ffd166');
+      rect(taxiX + 8, sueloY + 20, 4, 2, '#fff');
+      rect(taxiX + 22, sueloY + 28, 3, 2, '#fff3b0'); // Faro delantero
+      rect(taxiX + 3, sueloY + 33, 4, 3, '#000');
+      rect(taxiX + 15, sueloY + 33, 4, 3, '#000');
 
-      rect(cx - 115, sueloY + 4, 230, 20, '#bae6fd');
+      // Pista de hielo de Rockefeller Center
+      rect(cx - 115, sueloY + 4, 230, 22, '#bae6fd');
       rect(cx - 117, sueloY + 2, 234, 3, '#ffd166');
 
+      // Patinadores sobre el hielo (aparecen al tocar la pista en estado >= 26)
+      if (estado >= 26) {
+        var pat1X = cx - 40 + Math.sin(t * 2.2) * 58;
+        var pat1Y = sueloY + 12 + Math.cos(t * 2.2) * 3;
+        rect(pat1X, pat1Y - 8, 4, 4, '#ffcdb2');
+        rect(pat1X - 1, pat1Y - 4, 6, 6, '#d90429');
+        rect(pat1X + 4, pat1Y - 4, 4, 2, '#ffd166'); // Bufanda al viento
+        rect(pat1X, pat1Y + 2, 2, 4, '#111');
+        rect(pat1X + 3, pat1Y + 2, 2, 4, '#111');
+
+        var pat2X = cx + 30 - Math.sin(t * 1.8) * 55;
+        var pat2Y = sueloY + 14 - Math.cos(t * 1.8) * 3;
+        rect(pat2X, pat2Y - 8, 4, 4, '#ffcdb2');
+        rect(pat2X - 1, pat2Y - 4, 6, 6, '#0077b6');
+        rect(pat2X - 4, pat2Y - 4, 4, 2, '#fff');
+        rect(pat2X, pat2Y + 2, 2, 4, '#111');
+        rect(pat2X + 3, pat2Y + 2, 2, 4, '#111');
+      }
+
+      // Gran árbol de Rockefeller Center
       var treeX = cx - 42;
       rect(treeX - 8, sueloY - 16, 16, 16, '#3d1e10');
       var capasNY = [
@@ -1109,7 +1169,7 @@
       }
 
       var starY = sueloY - 114;
-      var arbolNYEncendido = estado >= 27;
+      var arbolNYEncendido = estado >= 28;
       var colStar = arbolNYEncendido ? (Math.floor(t * 6) % 2 === 0 ? '#ffd166' : '#ffffff') : '#64748b';
       rect(treeX - 6, starY, 12, 12, colStar);
       rect(treeX - 2, starY - 6, 4, 24, colStar);
@@ -1130,20 +1190,48 @@
         }
       }
 
+      // Flechas de exploracion de la plaza (Estados 23 a 27)
       if (estado === 23) {
         dibujarFlecha(cx + 93, sueloY - 160, t);
         setTarget(cx + 93, sueloY - 100, 75);
       } else if (estado === 24) {
-        dibujarFlecha(cx - 82, sueloY - 64, t);
-        setTarget(cx - 82, sueloY - 52, 55);
+        dibujarFlecha(cartX + 11, cartY - 22, t);
+        setTarget(cartX + 11, cartY - 4, 52);
       } else if (estado === 25) {
+        dibujarFlecha(cx, sueloY + 8, t);
+        setTarget(cx, sueloY + 14, 70);
+      } else if (estado === 26) {
         dibujarFlecha(libX + 11, sueloY - 64, t);
         setTarget(libX + 11, sueloY - 40, 58);
-      } else if (estado === 26) {
+      } else if (estado === 27) {
         dibujarFlecha(treeX, starY - 10, t);
         setTarget(treeX, starY + 4, 58);
       }
 
+      // --- MINIJUEGO FINAL EN NYC (ESTADO 28): ATRAPA 6 ORBES DE TIMES SQUARE ---
+      if (estado === 28) {
+        for (var oi = 0; oi < META_ORBES_NY; oi++) {
+          rect(cx - 46 + oi * 16, 14, 10, 10, oi < orbesNYCogidos ? '#ffd166' : '#1e293b');
+          if (oi < orbesNYCogidos) rect(cx - 44 + oi * 16, 16, 6, 6, '#fff3b0');
+        }
+
+        orbeNY.y += orbeNY.vy;
+        orbeNY.x += Math.sin(t * 3.5) * 0.6;
+        if (orbeNY.y > sueloY - 16) orbeNY.y = H * 0.16;
+
+        var ox = Math.floor(orbeNY.x);
+        var oy = Math.floor(orbeNY.y);
+        var brillo = Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#ff4d6d';
+        rect(ox - 7, oy - 7, 14, 14, '#000');
+        rect(ox - 6, oy - 6, 12, 12, brillo);
+        rect(ox - 3, oy - 3, 6, 6, '#fff');
+        rect(ox - 2, oy - 10, 4, 3, '#ffd166');
+
+        dibujarFlecha(ox, oy - 12, t);
+        setTarget(ox, oy, 60);
+      }
+
+      // Cofre monumental en pedestal
       var pedX = cx + 38, pedY = sueloY - 12;
       rect(pedX - 26, pedY, 52, 12, '#334155');
       rect(pedX - 28, pedY - 3, 56, 3, '#ffd166');
@@ -1155,9 +1243,9 @@
       var seg = segMusica();
       var listo = seg >= 85;
 
-      if (estado === 28 && tapaAbierta < 14) tapaAbierta += 1;
+      if (estado === 30 && tapaAbierta < 14) tapaAbierta += 1;
 
-      rect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, listo && estado === 27 ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000');
+      rect(boxX - 2, boxY - 2, boxW + 4, boxH + 4, listo && estado === 29 ? (Math.floor(t * 8) % 2 === 0 ? '#ffd166' : '#fff') : '#000');
       rect(boxX, boxY, boxW, boxH, '#9b2226');
       rect(boxX + 2, boxY + 2, boxW - 4, boxH - 4, '#d90429');
       rect(pedX - 4, boxY, 8, boxH, '#ffd166');
@@ -1171,7 +1259,7 @@
       rect(pedX + 2, lidY - 5, 8, 5, '#ffd166');
       rect(pedX - 2, lidY - 4, 4, 4, '#fff3b0');
 
-      if (estado === 27) {
+      if (estado === 29) {
         if (listo) {
           dibujarFlecha(pedX, lidY - 12, t);
           setTarget(pedX, boxY + 12, 70);
@@ -1306,8 +1394,20 @@
         }
       } else if (estado >= 23 && estado < 27) {
         estado++;
-      } else if (estado === 27 && segMusica() >= 85) {
+      } else if (estado === 27) {
         estado = 28;
+        orbesNYCogidos = 0;
+        nuevoOrbeNY();
+      } else if (estado === 28) {
+        orbesNYCogidos++;
+        lanzarFuegoArtificial(px, py);
+        if (orbesNYCogidos >= META_ORBES_NY) {
+          estado = 29;
+        } else {
+          nuevoOrbeNY();
+        }
+      } else if (estado === 29 && segMusica() >= 85) {
+        estado = 30;
         setTarget(-999, -999, 0);
         setTimeout(function() {
           document.getElementById('tarjeta-final').classList.add('visible');
